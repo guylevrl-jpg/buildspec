@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUILDSPEC — Climate-Smart Specs, Build Steps &amp; Cost Estimator</title>
+  <meta name="theme-color" content="#090D16" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --line: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(56,189,248,.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56,189,248,.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(9,13,22,.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      height: 56px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; }
+    .logo {
+      width: 32px; height: 32px; border-radius: 8px; background: var(--amber);
+      color: #090d16; display: grid; place-items: center; font-size: 13px; font-weight: 900;
+    }
+    .tag {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(56,189,248,.12); color: var(--sky); border: 1px solid rgba(56,189,248,.25);
+    }
+    header { padding: 36px 0 24px; }
+    .eyebrow { color: var(--amber); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+    h1 { font-size: clamp(26px, 5vw, 44px); line-height: 1.1; font-weight: 900; letter-spacing: -.03em; margin-bottom: 12px; }
+    .accent-a { color: var(--amber); }
+    .accent-s { color: var(--sky); }
+    .sub { color: var(--muted); max-width: 680px; font-size: 15px; }
+    .grid { display: grid; gap: 18px; margin-top: 20px; }
+    @media (min-width: 820px) { .grid { grid-template-columns: 5fr 7fr; align-items: start; } }
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 18px;
+    }
+    .card h2 { font-size: 16px; margin-bottom: 12px; }
+    label {
+      display: block; font-size: 11px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 6px;
+    }
+    select, input {
+      width: 100%; background: #090d16; color: var(--text);
+      border: 1px solid #374151; border-radius: 10px;
+      padding: 11px 12px; font-size: 14px; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--amber); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      width: 100%; margin-top: 16px; padding: 13px 16px; border: 0; border-radius: 10px;
+      font-size: 14px; font-weight: 800; cursor: pointer; text-align: center; text-decoration: none; display: block;
+    }
+    .btn-amber { background: var(--amber); color: #090d16; }
+    .btn-green { background: #059669; color: #fff; margin-top: 0; }
+    .btn-dark { background: #1f2937; color: var(--text); border: 1px solid #374151; margin-top: 0; }
+    .actions { display: grid; gap: 10px; margin-top: 14px; }
+    @media (min-width: 520px) { .actions { grid-template-columns: 2fr 1fr; } }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    .stat { background: #090d16; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+    .stat .k { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .stat .v { font-size: 15px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .warn {
+      background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3);
+      border-radius: 10px; padding: 12px; font-size: 13px; color: #fecaca; margin-top: 12px;
+    }
+    .warn strong { color: #f87171; display: block; font-size: 11px; text-transform: uppercase; margin-bottom: 4px; }
+    .section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+    ol { padding-left: 18px; font-size: 13.5px; color: #d1d5db; display: grid; gap: 6px; }
+    .badge-life {
+      font-size: 11px; font-weight: 700; color: #6ee7b7;
+      background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.3);
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    #toast { font-size: 12px; color: #6ee7b7; text-align: right; margin-top: 6px; display: none; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap nav-inner">
+      <div class="brand">
+        <div class="logo">BS</div>
+        <span>BUILDSPEC</span>
+        <span class="tag">PHASE 1</span>
+      </div>
+      <span style="font-size:12px;color:var(--muted)">Fast Spec Engine</span>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Stop Guessing Specs • Stop Losing Money</div>
+      <h1>Right metal for your <span class="accent-a">exact climate</span>. Verifiable <span class="accent-s">WhatsApp specs</span>.</h1>
+      <p class="sub">Phase 1: Welding &amp; Fabrication (gates, burglar-proof windows, railings). Pick your area, enter dimensions, and get instant material rules, primer specs, apprentice steps, and cost estimates.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Configure Your Build</h2>
+        <label for="env">Climate / Area Zone</label>
+        <select id="env">
+          <option value="coastal">Coastal / Salt-Air (e.g., Kokrobite, Beachfront)</option>
+          <option value="humid">Humid / Heavy Rain Zone</option>
+          <option value="inland">Inland / Dry Zone</option>
+        </select>
+
+        <label for="project">Project Type</label>
+        <select id="project">
+          <option value="burglar_proof">Burglar-Proof Window</option>
+          <option value="main_gate">Main Sliding / Swing Gate</option>
+          <option value="railing">Balcony / Stair Railing</option>
+        </select>
+
+        <label for="budget">Durability / Budget Tier</label>
+        <select id="budget">
+          <option value="standard">Standard Spec (Cost-Smart)</option>
+          <option value="long_life">Long-Life (Heavy Protection)</option>
+        </select>
+
+        <div class="row2">
+          <div>
+            <label for="width">Width (m)</label>
+            <input id="width" type="number" step="0.1" min="0.4" value="1.5" />
+          </div>
+          <div>
+            <label for="height">Height (m)</label>
+            <input id="height" type="number" step="0.1" min="0.4" value="1.2" />
+          </div>
+        </div>
+
+        <label for="rate">Local Material Rate (GHS / m²)</label>
+        <input id="rate" type="number" step="10" min="50" value="650" />
+
+        <button class="btn btn-amber" onclick="renderSpec()">Generate Spec &amp; Cost</button>
+      </section>
+
+      <section style="display:grid;gap:14px">
+        <div class="card">
+          <div class="flex-between">
+            <span class="section-title" style="color:var(--green);margin:0">Recommended Spec</span>
+            <span id="out-lifespan" class="badge-life"></span>
+          </div>
+          <h2 id="out-material" style="font-size:19px;margin-bottom:6px"></h2>
+          <p style="font-size:13.5px;color:#d1d5db"><strong>Coating / Primer:</strong> <span id="out-coating"></span></p>
+
+          <div class="stats">
+            <div class="stat"><div class="k">Area (+10%)</div><div id="out-area" class="v" style="color:var(--sky)"></div></div>
+            <div class="stat"><div class="k">Material</div><div id="out-mat-cost" class="v"></div></div>
+            <div class="stat"><div class="k">Total (~35% Labor)</div><div id="out-total-cost" class="v" style="color:var(--amber)"></div></div>
+          </div>
+
+          <div class="warn">
+            <strong>Avoid This Mistake</strong>
+            <span id="out-avoid"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="color:var(--amber)">Why This Works (Quick Lesson)</div>
+          <p id="out-why" style="font-size:13.5px;color:#d1d5db"></p>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="color:var(--sky)">Workshop Steps (Apprentice Guide)</div>
+          <ol id="out-steps"></ol>
+        </div>
+
+        <div class="actions">
+          <a id="wa-link" href="#" target="_blank" rel="noopener" class="btn btn-green">Send Spec on WhatsApp</a>
+          <button onclick="copySpec()" class="btn btn-dark">Copy Text</button>
+        </div>
+        <div id="toast">Spec copied to clipboard.</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const SPECS = {
+      coastal: {
+        burglar_proof: {
+          standard: {
+            material: "Hot-Dip Galvanized Square Pipe (1.5mm+ gauge)",
+            coating: "Zinc-rich / galvanized primer first coat + 2 coats exterior polyurethane",
+            avoid: "Untreated mild steel with ordinary red oxide paint (rusts quickly near salt air).",
+            lifespan: "12–18 yrs",
+            mult: 1.0,
+            why: "Salt spray carried by coastal winds pulls moisture onto bare steel and accelerates rusting. Galvanized pipe carries a zinc shield, and zinc-rich primer protects welded cuts before finish paint.",
+            steps: [
+              "Measure opening at top, middle, and bottom; cut frame bars cleanly to fit.",
+              "Check squareness by matching corner-to-corner diagonal measurements.",
+              "Mark bar spacing evenly (keep gaps tight, ~10–12 cm).",
+              "Tack weld corners and bars, re-check diagonals, then complete full welds.",
+              "Grind welds smooth, seal joints with cold-galvanizing spray, prime, and paint 2 coats."
+            ]
+          },
+          long_life: {
+            material: "304/316 Stainless Steel or Powder-Coated Aluminum",
+            coating: "Grade 316 within 500m of the sea + stainless fasteners",
+            avoid: "Mixing mild-steel screws/hinges (triggers rapid galvanic rust).",
+            lifespan: "25+ yrs",
+            mult: 1.65,
+            why: "Marine-grade 316 stainless and quality coated aluminum resist salt pitting far longer in harsh coastal air.",
+            steps: [
+              "Measure opening accurately and cut frame pieces square.",
+              "Use stainless or corrosion-proof fasteners and spacers only.",
+              "Weld/assemble cleanly, treat heat marks, and test fit.",
+              "Anchor securely and seal holes with weatherproof exterior sealant."
+            ]
+          }
+        },
+        main_gate: {
+          standard: {
+            material: "Galvanized SHS Frame (2.0mm) + Sealed Heavy Rollers/Hinges",
+            coating: "Cold galvanizing spray on welds + zinc primer + 2 coats marine paint",
+            avoid: "Plain iron bearing rollers and unsealed bottom rails that trap rainwater.",
+            lifespan: "10–15 yrs",
+            mult: 1.1,
+            why: "Gates sit where splashed rain and salt concentrate. Sealing welds and draining hollow bottom frames prevents internal rust.",
+            steps: [
+              "Cut 2.0mm outer frame members so wide spans resist sagging.",
+              "Drill small drainage holes under bottom hollow rails.",
+              "Clamp and tack infill bars evenly, verifying squareness.",
+              "Weld/mount heavy-duty rollers or hinges and test smooth glide.",
+              "Seal welded joints with zinc spray, prime thoroughly, and paint 2 coats."
+            ]
+          },
+          long_life: {
+            material: "Heavy-Gauge Coated Aluminum / 316 Stainless Frame",
+            coating: "Exterior powder/marine finish + stainless rollers & hardware",
+            avoid: "Unprotected steel tracks or rust-prone hinges.",
+            lifespan: "25+ yrs",
+            mult: 1.75,
+            why: "Lighter weight reduces stress on rollers/motors while resisting coastal salt corrosion.",
+            steps: [
+              "Check pillar alignment and level before final cutting.",
+              "Assemble rigid frame and reinforce hardware mount points.",
+              "Mount sealed hardware and verify smooth travel clearance.",
+              "Inspect fasteners and clearances before handover."
+            ]
+          }
+        },
+        railing: {
+          standard: {
+            material: "Hot-Dip Galvanized Pipe (1.5mm–2.0mm)",
+            coating: "Zinc-rich primer first coat + 2 coats polyurethane enamel",
+            avoid: "Thin 1.0mm mild steel pipes that bend or rust through at base joints.",
+            lifespan: "12–18 yrs",
+            mult: 1.05,
+            why: "Balconies face sun, rain, and sea wind constantly. Proper gauge and primer stop flaking paint and rust stains.",
+            steps: [
+              "Mark post positions evenly (standard height: 90–100 cm).",
+              "Anchor base plates firmly into solid concrete.",
+              "Weld top handrail level and keep vertical spacing under 12 cm.",
+              "Apply zinc spray on base welds, prime, and apply 2 finish coats."
+            ]
+          },
+          long_life: {
+            material: "316 Stainless Steel Railing System",
+            coating: "Brushed or mirror finish + occasional fresh-water rinse",
+            avoid: "Low-grade bolts that rust and stain balcony tiles.",
+            lifespan: "25+ yrs",
+            mult: 1.7,
+            why: "316 stainless resists coastal pitting and keeps balconies clean for decades.",
+            steps: [
+              "Set stainless anchor bolts/flanges accurately.",
+              "Verify vertical plumb and level across the run.",
+              "Polish weld seams cleanly and seal base edges."
+            ]
+          }
+        }
+      },
+      humid: {
+        burglar_proof: {
+          standard: {
+            material: "Galvanized Square Pipe (1.5mm) or 1.5mm+ Primed Steel",
+            coating: "Anti-rust primer first coat + 2 coats weather-resistant enamel",
+            avoid: "Painting over damp, oily, or dusty metal.",
+            lifespan: "10–15 yrs",
+            mult: 0.95,
+            why: "High humidity causes condensation overnight. Clean dry metal + primer keeps moisture out.",
+            steps: [
+              "Clean oil/dust before cutting.",
+              "Cut frame square and mark uniform spacing.",
+              "Tack weld, check diagonals, finish welds.",
+              "Prime dry metal and apply 2 even topcoats."
+            ]
+          },
+          long_life: {
+            material: "Hot-Dip Galvanized Steel (1.5mm–2.0mm)",
+            coating: "Epoxy/zinc primer + UV-resistant outdoor topcoat",
+            avoid: "Open hollow pipe ends that let rainwater collect inside.",
+            lifespan: "20+ yrs",
+            mult: 1.35,
+            why: "Galvanized steel plus sealed ends prevents hidden internal corrosion.",
+            steps: [
+              "Cap or weld-seal every exposed pipe end.",
+              "Test-fit inside opening before final paint.",
+              "Prime weld seams and apply 2 finish coats."
+            ]
+          }
+        },
+        main_gate: {
+          standard: {
+            material: "1.5mm–2.0mm Galvanized or Primed SHS Frame",
+            coating: "Anti-rust primer + 2 coats exterior enamel",
+            avoid: "Skipping diagonal bracing on wide swing gates.",
+            lifespan: "10–14 yrs",
+            mult: 1.0,
+            why: "Bracing and bottom drainage keep gates straight and rust-free at the base.",
+            steps: [
+              "Square outer frame and add bracing if wide.",
+              "Add bottom drainage holes and mount hardware.",
+              "Weld cleanly, prime all joints, and paint 2 coats."
+            ]
+          },
+          long_life: {
+            material: "2.0mm Hot-Dip Galvanized Frame + Heavy Hardware",
+            coating: "Zinc-rich primer + polyurethane topcoat",
+            avoid: "Light-duty hinges on heavy gates.",
+            lifespan: "20+ yrs",
+            mult: 1.4,
+            why: "Heavy gauge and strong hardware handle wet seasons without sagging.",
+            steps: [
+              "Check pillar/track level and anchoring.",
+              "Assemble frame, infill, and hardware accurately.",
+              "Seal welds, prime, and apply 2 finish coats."
+            ]
+          }
+        },
+        railing: {
+          standard: {
+            material: "1.5mm Galvanized or Primed Steel Pipe",
+            coating: "Primer + 2 coats exterior enamel",
+            avoid: "Wide gaps larger than 12 cm.",
+            lifespan: "10–15 yrs",
+            mult: 0.95,
+            why: "Solid anchoring and exterior coating prevent peeling in damp weather.",
+            steps: [
+              "Anchor posts into solid concrete.",
+              "Set consistent height and spacing.",
+              "Smooth edges, prime, and paint 2 coats."
+            ]
+          },
+          long_life: {
+            material: "304 Stainless Steel Railing",
+            coating: "Brushed or mirror finish",
+            avoid: "Non-stainless bolts that streak tiles.",
+            lifespan: "25+ yrs",
+            mult: 1.55,
+            why: "304 stainless resists humid rust with minimal maintenance.",
+            steps: [
+              "Install stainless anchors plumb.",
+              "Assemble rails and polish joints.",
+              "Check firmness and seal bases."
+            ]
+          }
+        }
+      },
+      inland: {
+        burglar_proof: {
+          standard: {
+            material: "Mild Steel Square Pipe (1.5mm gauge)",
+            coating: "Primer first coat + 2 coats UV-resistant enamel",
+            avoid: "Thin 0.8mm–1.0mm pipes that bend easily.",
+            lifespan: "12–18 yrs",
+            mult: 0.85,
+            why: "In drier inland zones, solid gauge and clean welds give strong security affordably.",
+            steps: [
+              "Measure tightly and cut square frame.",
+              "Space security bars evenly and tack.",
+              "Check diagonals, finish welds, grind smooth.",
+              "Prime and apply 2 UV-resistant coats."
+            ]
+          },
+          long_life: {
+            material: "Hot-Dip Galvanized Steel (1.5mm+)",
+            coating: "Primer + UV-resistant topcoat",
+            avoid: "Skipping surface prep before priming.",
+            lifespan: "20+ yrs",
+            mult: 1.25,
+            why: "Extra corrosion margin plus UV-stable paint lasts for decades.",
+            steps: [
+              "Clean metal thoroughly.",
+              "Fabricate square frame and infill.",
+              "Prime and apply 2 finish coats."
+            ]
+          }
+        },
+        main_gate: {
+          standard: {
+            material: "Mild Steel SHS Frame (1.5mm–2.0mm)",
+            coating: "Primer + 2 coats UV-resistant enamel",
+            avoid: "Uneven hinges/rollers causing drag.",
+            lifespan: "12–16 yrs",
+            mult: 0.9,
+            why: "Proper frame thickness and alignment prevent sagging.",
+            steps: [
+              "Build outer frame square and brace if wide.",
+              "Mount rollers/hinges and test glide.",
+              "Prime welds and paint 2 coats."
+            ]
+          },
+          long_life: {
+            material: "Galvanized SHS Frame (2.0mm)",
+            coating: "Zinc primer + polyurethane topcoat",
+            avoid: "Weak bottom track alignment.",
+            lifespan: "22+ yrs",
+            mult: 1.3,
+            why: "Maximum rigidity and long service life.",
+            steps: [
+              "Verify level alignment and anchoring.",
+              "Weld frame, infill, and hardware.",
+              "Prime and apply 2 durable coats."
+            ]
+          }
+        },
+        railing: {
+          standard: {
+            material: "Mild Steel Pipe (1.5mm gauge)",
+            coating: "Primer + 2 coats enamel paint",
+            avoid: "Rough weld splatter on handrails.",
+            lifespan: "12–18 yrs",
+            mult: 0.85,
+            why: "Smoothly finished 1.5mm steel stays strong in dry climates.",
+            steps: [
+              "Anchor posts into solid concrete.",
+              "Weld level rails and even balusters.",
+              "Smooth handrails, prime, and paint."
+            ]
+          },
+          long_life: {
+            material: "304 Stainless Steel Railing",
+            coating: "Brushed or mirror finish",
+            avoid: "Shallow anchors in weak mortar.",
+            lifespan: "25+ yrs",
+            mult: 1.5,
+            why: "Clean modern look with zero repainting.",
+            steps: [
+              "Anchor deep into solid concrete.",
+              "Align posts and rails accurately.",
+              "Polish joints and test stability."
+            ]
+          }
+        }
+      }
+    };
+
+    let lastText = "";
+    const money = n => "GHS " + Math.round(n).toLocaleString();
+
+    function renderSpec() {
+      const env = document.getElementById("env");
+      const proj = document.getElementById("project");
+      const bud = document.getElementById("budget");
+      const w = Math.max(0.2, parseFloat(document.getElementById("width").value) || 1);
+      const h = Math.max(0.2, parseFloat(document.getElementById("height").value) || 1);
+      const rate = Math.max(10, parseFloat(document.getElementById("rate").value) || 650);
+
+      const d = SPECS[env.value][proj.value][bud.value];
+      const area = w * h * 1.1;
+      const mat = area * rate * d.mult;
+      const tot = mat * 1.35;
+
+      document.getElementById("out-lifespan").textContent = d.lifespan + " est.";
+      document.getElementById("out-material").textContent = d.material;
+      document.getElementById("out-coating").textContent = d.coating;
+      document.getElementById("out-area").textContent = area.toFixed(2) + " m²";
+      document.getElementById("out-mat-cost").textContent = money(mat);
+      document.getElementById("out-total-cost").textContent = money(tot);
+      document.getElementById("out-avoid").textContent = d.avoid;
+      document.getElementById("out-why").textContent = d.why;
+
+      const list = document.getElementById("out-steps");
+      list.innerHTML = d.steps.map(s => `<li>${s}</li>`).join("");
+
+      lastText =
+        `*BUILDSPEC SPEC SHEET*\n` +
+        `Zone: ${env.options[env.selectedIndex].text}\n` +
+        `Project: ${proj.options[proj.selectedIndex].text} (${w}m x ${h}m)\n` +
+        `Material: ${d.material}\n` +
+        `Coating: ${d.coating}\n` +
+        `Avoid: ${d.avoid}\n` +
+        `Est. Material: ${money(mat)} | Total (w/ ~35% labor): ${money(tot)}\n` +
+        `Est. Lifespan: ${d.lifespan}`;
+
+      document.getElementById("wa-link").href = "https://wa.me/?text=" + encodeURIComponent(lastText);
+    }
+
+    function copySpec() {
+      navigator.clipboard.writeText(lastText).then(() => {
+        const t = document.getElementById("toast");
+        t.style.display = "block";
+        setTimeout(() => (t.style.display = "none"), 2000);
+      });
+    }
+
+    if ("serviceWorker" in navigator) {
+      addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+    renderSpec();
+  </script>
+</body>
+</html>

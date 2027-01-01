@@ -53,17 +53,25 @@
     .accent-s { color: var(--sky); }
     .sub { color: var(--muted); max-width: 720px; font-size: 14.5px; }
 
-    /* Trade Filter Bar (Jiji-style instant filter) */
+    /* Trade Filter Bar & Presets */
     .filter-bar {
       display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 4px;
       scrollbar-width: none;
     }
     .filter-bar::-webkit-scrollbar { display: none; }
+    .preset-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center;
+    }
+    .preset-label {
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .05em;
+    }
     .pill {
       flex: 0 0 auto; padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
       background: var(--card); color: var(--muted); border: 1px solid var(--line);
       cursor: pointer; transition: .15s ease;
     }
+    .pill.preset-pill { padding: 5px 11px; font-size: 12px; }
     .pill:hover { color: var(--text); border-color: #374151; }
     .pill.active { background: var(--amber); color: #090d16; border-color: var(--amber); }
 
@@ -103,6 +111,15 @@
       border-radius: 10px; padding: 12px; font-size: 13px; color: #fecaca; margin-top: 12px;
     }
     .warn strong { color: #f87171; display: block; font-size: 11px; text-transform: uppercase; margin-bottom: 4px; }
+    .trust-grid {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11.5px;
+    }
+    .trust-item {
+      background: #090d16; border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+    }
+    .trust-item strong { display: block; margin-bottom: 2px; }
+    .trust-item span { color: var(--muted); }
     .section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
     ol { padding-left: 18px; font-size: 13.5px; color: #d1d5db; display: grid; gap: 6px; }
     .badge-life {
@@ -120,7 +137,7 @@
       <div class="brand">
         <div class="logo">BS</div>
         <span>BUILDSPEC</span>
-        <span class="tag">MULTI-TRADE v1.2</span>
+        <span class="tag">MULTI-TRADE v1.3</span>
       </div>
       <span style="font-size:12px;color:var(--muted)">6 Trades Live</span>
     </div>
@@ -133,12 +150,19 @@
       <p class="sub">Pick a trade below, select your area zone, enter dimensions, and get instant material rules, primer/adhesive specs, apprentice build steps, cost estimates, and a WhatsApp Spec Sheet.</p>
 
       <div class="filter-bar" id="trade-pills">
-        <button class="pill active" onclick="setTrade('welding', this)">Welding &amp; Steel</button>
-        <button class="pill" onclick="setTrade('tiling', this)">Tiling &amp; Paving</button>
-        <button class="pill" onclick="setTrade('aluminum', this)">Aluminum &amp; Glass</button>
-        <button class="pill" onclick="setTrade('roofing', this)">Roofing &amp; Trusses</button>
-        <button class="pill" onclick="setTrade('carpentry', this)">Carpentry &amp; Cabinets</button>
-        <button class="pill" onclick="setTrade('painting', this)">Painting &amp; Waterproofing</button>
+        <button type="button" class="pill active" onclick="setTrade('welding', this)">Welding &amp; Steel</button>
+        <button type="button" class="pill" onclick="setTrade('tiling', this)">Tiling &amp; Paving</button>
+        <button type="button" class="pill" onclick="setTrade('aluminum', this)">Aluminum &amp; Glass</button>
+        <button type="button" class="pill" onclick="setTrade('roofing', this)">Roofing &amp; Trusses</button>
+        <button type="button" class="pill" onclick="setTrade('carpentry', this)">Carpentry &amp; Cabinets</button>
+        <button type="button" class="pill" onclick="setTrade('painting', this)">Painting &amp; Waterproofing</button>
+      </div>
+
+      <div class="preset-bar">
+        <span class="preset-label">Quick Presets:</span>
+        <button type="button" class="pill preset-pill" onclick="applyPreset('welding','coastal','main_gate','long_life',4.2,2.1,750)">Coastal Gate (4.2m × 2.1m)</button>
+        <button type="button" class="pill preset-pill" onclick="applyPreset('tiling','humid','bathroom_wet','long_life',3.0,2.4,195)">Wet Bath Tiles (3.0m × 2.4m)</button>
+        <button type="button" class="pill preset-pill" onclick="applyPreset('roofing','coastal','pitched_roof','standard',10.0,6.5,155)">Coastal Roof (10m × 6.5m)</button>
       </div>
     </header>
 
@@ -176,7 +200,7 @@
         <label for="rate">Local Material Rate (GHS / m²)</label>
         <input id="rate" type="number" step="10" min="20" value="650" oninput="renderSpec()" />
 
-        <button class="btn btn-amber" onclick="renderSpec()">Update Spec &amp; Cost</button>
+        <button type="button" class="btn btn-amber" onclick="renderSpec()">Update Spec &amp; Cost</button>
       </section>
 
       <section style="display:grid;gap:14px">
@@ -198,6 +222,21 @@
             <strong>Avoid This Mistake</strong>
             <span id="out-avoid"></span>
           </div>
+
+          <div class="trust-grid">
+            <div class="trust-item">
+              <strong style="color:var(--sky)">Tier 1 • ID &amp; Shop</strong>
+              <span>Verified identity &amp; active workshop</span>
+            </div>
+            <div class="trust-item">
+              <strong style="color:var(--amber)">Tier 2 • Portfolio</strong>
+              <span>Real completed job photos logged</span>
+            </div>
+            <div class="trust-item">
+              <strong style="color:var(--green)">Tier 3 • Spec-Pro</strong>
+              <span>Follows climate &amp; material specs</span>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -212,7 +251,7 @@
 
         <div class="actions">
           <a id="wa-link" href="#" target="_blank" rel="noopener" class="btn btn-green">Send Spec on WhatsApp</a>
-          <button onclick="copySpec()" class="btn btn-dark">Copy Text</button>
+          <button type="button" onclick="copySpec()" class="btn btn-dark">Copy Text</button>
         </div>
         <div id="toast">Spec copied to clipboard.</div>
       </section>
@@ -577,7 +616,7 @@
 
     function setTrade(tradeKey, btn) {
       currentTrade = tradeKey;
-      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("#trade-pills .pill").forEach(p => p.classList.remove("active"));
       if (btn) btn.classList.add("active");
 
       const t = TRADES[tradeKey];
@@ -589,6 +628,20 @@
         .map(([k, v]) => `<option value="${k}">${v.label}</option>`)
         .join("");
 
+      renderSpec();
+    }
+
+    function applyPreset(tradeKey, envVal, projVal, budVal, wVal, hVal, rateVal) {
+      const btn = [...document.querySelectorAll("#trade-pills .pill")].find(
+        b => b.getAttribute("onclick")?.includes(`'${tradeKey}'`)
+      );
+      setTrade(tradeKey, btn || null);
+      document.getElementById("env").value = envVal;
+      document.getElementById("project").value = projVal;
+      document.getElementById("budget").value = budVal;
+      document.getElementById("width").value = wVal;
+      document.getElementById("height").value = hVal;
+      document.getElementById("rate").value = rateVal;
       renderSpec();
     }
 
@@ -644,7 +697,7 @@
     if ("serviceWorker" in navigator) {
       addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
     }
-    setTrade("welding", document.querySelector(".pill"));
+    setTrade("welding", document.querySelector("#trade-pills .pill"));
   </script>
 </body>
 </html>

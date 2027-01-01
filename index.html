@@ -86,12 +86,13 @@
       display: block; font-size: 11px; font-weight: 700; color: var(--muted);
       text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 6px;
     }
-    select, input {
+    select, input, textarea {
       width: 100%; background: #090d16; color: var(--text);
       border: 1px solid #374151; border-radius: 10px;
-      padding: 11px 12px; font-size: 14px; outline: none;
+      padding: 11px 12px; font-size: 14px; outline: none; font-family: inherit;
     }
-    select:focus, input:focus { border-color: var(--amber); }
+    textarea { min-height: 70px; resize: vertical; }
+    select:focus, input:focus, textarea:focus { border-color: var(--amber); }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn {
       width: 100%; margin-top: 16px; padding: 13px 16px; border: 0; border-radius: 10px;
@@ -137,6 +138,47 @@
     }
     .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     #toast { font-size: 12px; color: #6ee7b7; text-align: right; margin-top: 6px; display: none; }
+
+    /* Pro Directory & Onboarding Sections */
+    .dir-section { margin-top: 22px; }
+    .dir-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .tier-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tier-btn {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: #090d16; color: var(--muted); border: 1px solid var(--line); cursor: pointer;
+    }
+    .tier-btn.active { background: var(--sky); color: #090d16; border-color: var(--sky); }
+    .pro-grid { display: grid; gap: 12px; }
+    @media (min-width: 700px) { .pro-grid { grid-template-columns: repeat(3, 1fr); } }
+    .pro-card {
+      background: #090d16; border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .pro-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+      padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .t1 { background: rgba(56,189,248,.14); color: var(--sky); }
+    .t2 { background: rgba(245,158,11,.15); color: var(--amber); }
+    .t3 { background: rgba(16,185,129,.15); color: var(--green); }
+    .pro-name { font-size: 15px; font-weight: 800; }
+    .pro-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pro-note { font-size: 12.5px; color: #d1d5db; margin-top: 6px; }
+    .pro-btn {
+      display: block; text-align: center; text-decoration: none; font-size: 12.5px; font-weight: 800;
+      padding: 9px 12px; border-radius: 8px; background: #1f2937; color: var(--text); border: 1px solid #374151;
+    }
+    .pro-btn:hover { border-color: var(--green); color: #6ee7b7; }
+    .onboard-box {
+      background: #090d16; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 12px;
+    }
+    .onboard-preview {
+      white-space: pre-wrap; font-size: 12.5px; color: #d1d5db; background: #111827;
+      border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 10px;
+    }
   </style>
 </head>
 <body>
@@ -145,9 +187,9 @@
       <div class="brand">
         <div class="logo">BS</div>
         <span>BUILDSPEC</span>
-        <span class="tag">MULTI-TRADE v1.4</span>
+        <span class="tag">MULTI-TRADE v1.6</span>
       </div>
-      <span style="font-size:12px;color:var(--muted)">6 Trades Live</span>
+      <span style="font-size:12px;color:var(--muted)">6 Trades • Pro Onboarding</span>
     </div>
   </nav>
 
@@ -207,6 +249,9 @@
 
         <label for="rate">Local Material Rate (GHS / m²)</label>
         <input id="rate" type="number" step="10" min="20" value="650" oninput="renderSpec()" />
+
+        <label for="custom-note">Custom Site / Quote Note (Optional)</label>
+        <textarea id="custom-note" placeholder="e.g., Need site measurement this weekend, gate must clear 2.0m slab..." oninput="renderSpec()"></textarea>
 
         <button type="button" class="btn btn-amber" onclick="renderSpec()">Update Spec &amp; Cost</button>
       </section>
@@ -269,6 +314,55 @@
         <div id="toast">Spec copied to clipboard.</div>
       </section>
     </div>
+
+    <section class="card dir-section">
+      <div class="dir-top">
+        <div>
+          <div class="section-title" style="color:var(--sky);margin-bottom:4px">Matched Artisans &amp; Trust Tiers</div>
+          <h2 id="dir-title" style="margin:0">Verified Pros for Welding &amp; Steel</h2>
+        </div>
+        <div class="tier-tabs" id="tier-tabs">
+          <button type="button" class="tier-btn active" onclick="setTierFilter('all', this)">All Tiers</button>
+          <button type="button" class="tier-btn" onclick="setTierFilter('3', this)">Tier 3 • Spec-Pro</button>
+          <button type="button" class="tier-btn" onclick="setTierFilter('2', this)">Tier 2 • Portfolio</button>
+          <button type="button" class="tier-btn" onclick="setTierFilter('1', this)">Tier 1 • ID &amp; Shop</button>
+        </div>
+      </div>
+      <div class="pro-grid" id="pro-grid"></div>
+
+      <div class="onboard-box">
+        <div class="section-title" style="color:var(--amber)">Artisan Onboarding &amp; Tier Application</div>
+        <div class="row2">
+          <div>
+            <label for="pro-name">Workshop / Artisan Name</label>
+            <input id="pro-name" type="text" placeholder="e.g., Etim Precision Works" oninput="updateOnboard()" />
+          </div>
+          <div>
+            <label for="pro-zone">Service Area / Zone</label>
+            <input id="pro-zone" type="text" placeholder="e.g., Kokrobite / Accra" oninput="updateOnboard()" />
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="pro-tier">Applying Trust Tier</label>
+            <select id="pro-tier" onchange="updateOnboard()">
+              <option value="Tier 1 • ID & Shop">Tier 1 • ID &amp; Shop</option>
+              <option value="Tier 2 • Portfolio">Tier 2 • Portfolio</option>
+              <option value="Tier 3 • Spec-Pro">Tier 3 • Spec-Pro</option>
+            </select>
+          </div>
+          <div>
+            <label for="pro-proof">Proof / Portfolio Link or Note</label>
+            <input id="pro-proof" type="text" placeholder="e.g., 12 gates & wet-room jobs logged" oninput="updateOnboard()" />
+          </div>
+        </div>
+        <div id="onboard-preview" class="onboard-preview"></div>
+        <div class="actions">
+          <a id="onboard-wa" href="#" target="_blank" rel="noopener" class="btn btn-green">Submit Tier Application via WhatsApp</a>
+          <button type="button" onclick="copyOnboard()" class="btn btn-dark">Copy Application</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -280,6 +374,11 @@
           "Confirm exact metal gauge/thickness and primary coat before materials are bought.",
           "Agree on diagonal squareness check and weld seam primer protection.",
           "Confirm milestone payment stages before fabrication starts."
+        ],
+        pros: [
+          { name: "Kwame Mensah Fab", tier: 3, zone: "Accra / Coastal", note: "Logs weld-seam zinc sealing & squareness checks on gates and burglary proofs." },
+          { name: "Osei Metal Works", tier: 2, zone: "Tema / Spintex", note: "18 completed sliding gates & rail jobs with timestamped site photos." },
+          { name: "Nii Armah Steel", tier: 1, zone: "Weija / Kasoa", note: "Verified ID & active workshop; building portfolio log." }
         ],
         projects: {
           burglar_proof: {
@@ -398,6 +497,11 @@
           "Confirm tile grade, adhesive spec, and grout type before purchase.",
           "Keep +10% wastage allowance so matching dye-lot tiles stay on site."
         ],
+        pros: [
+          { name: "Akua Tile & Stone", tier: 3, zone: "East Legon / Cantonments", note: "Documents wet-area waterproofing coats & notched trowel back-buttering." },
+          { name: "Yaw Boateng Floors", tier: 2, zone: "Dansoman / Mallam", note: "14 completed bathroom & living floor jobs with photo logs." },
+          { name: "Kojo Mensah Tiling", tier: 1, zone: "Madina / Adenta", note: "Verified ID & active trade profile." }
+        ],
         projects: {
           bathroom_wet: {
             label: "Bathroom / Wet Area Floor & Wall",
@@ -479,6 +583,11 @@
           "Verify exterior drainage/weep holes and weatherproof perimeter sealant.",
           "Check smooth sliding/locking action before final sign-off."
         ],
+        pros: [
+          { name: "Adom Glass & Glazing", tier: 3, zone: "Airport / Labone", note: "Verified profile gauge specs, drainage slots & neutral silicone sealing." },
+          { name: "Kofi Baffour Aluminum", tier: 2, zone: "Tema / Community 18", note: "11 sliding window & partition installations logged." },
+          { name: "Esi Frame & Glass", tier: 1, zone: "Lapaz / Achimota", note: "Verified ID & active workshop." }
+        ],
         projects: {
           sliding_window: {
             label: "Sliding Window System",
@@ -523,6 +632,11 @@
           "Verify sheet thickness/gauge and proper rubber-washer fasteners.",
           "Confirm ridge cap, flashing, and overlap coverage before installation.",
           "Inspect roof joints after first heavy rain or water test."
+        ],
+        pros: [
+          { name: "Doku Roof Systems", tier: 3, zone: "Accra / Coastal", note: "Enforces gauge check, washer torque & flashing detail on pitched roofs." },
+          { name: "Brempong Trusses & Roof", tier: 2, zone: "Kasoa / Ngleshie Amanfro", note: "16 residential roofs completed with ridge & valley photo logs." },
+          { name: "Mansa Roofing Crew", tier: 1, zone: "Pokuase / Amasaman", note: "Verified ID & active trade team." }
         ],
         projects: {
           pitched_roof: {
@@ -569,6 +683,11 @@
           "Verify wet-area protection under sinks and durable hinge/runner hardware.",
           "Check door alignment, smooth drawers, and solid wall anchoring."
         ],
+        pros: [
+          { name: "Tetteh Joinery & Kitchens", tier: 3, zone: "Osu / Cantonments", note: "Logs moisture-resistant board specs, edge banding & sink liners." },
+          { name: "Sarpong Woodworks", tier: 2, zone: "Dome / Haatso", note: "12 custom kitchens & wardrobes logged with build photos." },
+          { name: "Abigail Cabinet Craft", tier: 1, zone: "Teshie / Nungua", note: "Verified ID & active workshop." }
+        ],
         projects: {
           kitchen_cabinet: {
             label: "Kitchen Cabinets / Wardrobes",
@@ -614,6 +733,11 @@
           "Confirm primer + full topcoat count (no over-watering paint).",
           "Check uniform finish and coverage across walls before final payment."
         ],
+        pros: [
+          { name: "Kumi Coat & Seal", tier: 3, zone: "Accra / Coastal", note: "Documents surface prep, damp sealing & full coat counts before sign-off." },
+          { name: "Paints & Finish GH", tier: 2, zone: "Kaneshie / Abossey Okai", note: "15 exterior & interior repaints logged with before/after shots." },
+          { name: "Bema Wall Care", tier: 1, zone: "Ashaiman / Tema", note: "Verified ID & active trade profile." }
+        ],
         projects: {
           exterior_wall: {
             label: "Exterior / Damp-Prone Walls",
@@ -653,8 +777,16 @@
       }
     };
 
+    const TIER_LABELS = {
+      1: { text: "Tier 1 • ID & Shop", cls: "t1" },
+      2: { text: "Tier 2 • Portfolio", cls: "t2" },
+      3: { text: "Tier 3 • Spec-Pro", cls: "t3" }
+    };
+
     let currentTrade = "welding";
+    let currentTierFilter = "all";
     let lastText = "";
+    let lastOnboardText = "";
     const money = n => "GHS " + Math.round(n).toLocaleString();
 
     function setTrade(tradeKey, btn) {
@@ -664,6 +796,7 @@
 
       const t = TRADES[tradeKey];
       document.getElementById("panel-title").textContent = "Configure " + t.label + " Build";
+      document.getElementById("dir-title").textContent = "Verified Pros for " + t.label;
       document.getElementById("rate").value = t.defaultRate;
 
       const projSelect = document.getElementById("project");
@@ -672,6 +805,43 @@
         .join("");
 
       renderSpec();
+      renderPros();
+      updateOnboard();
+    }
+
+    function setTierFilter(tierVal, btn) {
+      currentTierFilter = tierVal;
+      document.querySelectorAll("#tier-tabs .tier-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderPros();
+    }
+
+    function renderPros() {
+      const t = TRADES[currentTrade];
+      const filtered = t.pros.filter(p => currentTierFilter === "all" || String(p.tier) === currentTierFilter);
+      const grid = document.getElementById("pro-grid");
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="pro-card"><div class="pro-note">No listed pros in this tier for ${t.label} yet.</div></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(pro => {
+        const badge = TIER_LABELS[pro.tier];
+        const msg = `Hello ${pro.name}, I generated this BUILDSPEC sheet and would like to discuss:\n\n${lastText}`;
+        const url = "https://wa.me/?text=" + encodeURIComponent(msg);
+        return `
+          <div class="pro-card">
+            <div>
+              <span class="pro-badge ${badge.cls}">${badge.text}</span>
+              <div class="pro-name">${pro.name}</div>
+              <div class="pro-meta">${pro.zone}</div>
+              <div class="pro-note">${pro.note}</div>
+            </div>
+            <a href="${url}" target="_blank" rel="noopener" class="pro-btn">Send Spec to ${pro.name.split(" ")[0]}</a>
+          </div>
+        `;
+      }).join("");
     }
 
     function applyPreset(tradeKey, envVal, projVal, budVal, wVal, hVal, rateVal) {
@@ -686,6 +856,8 @@
       document.getElementById("height").value = hVal;
       document.getElementById("rate").value = rateVal;
       renderSpec();
+      renderPros();
+      updateOnboard();
     }
 
     function renderSpec() {
@@ -696,6 +868,7 @@
       const w = Math.max(0.2, parseFloat(document.getElementById("width").value) || 1);
       const h = Math.max(0.2, parseFloat(document.getElementById("height").value) || 1);
       const rate = Math.max(10, parseFloat(document.getElementById("rate").value) || 100);
+      const note = document.getElementById("custom-note").value.trim();
 
       const tradeObj = TRADES[currentTrade];
       const projObj = tradeObj.projects[projEl.value];
@@ -721,6 +894,7 @@
         .join("");
 
       const checklistLines = tradeObj.checklist.map(item => `- [ ] ${item}`).join("\n");
+      const noteBlock = note ? `\n*Site / Quote Note:*\n${note}\n` : "";
 
       lastText =
         `*BUILDSPEC SPEC SHEET*\n` +
@@ -731,10 +905,30 @@
         `System/Prep: ${spec[env]}\n` +
         `Avoid: ${spec.avoid}\n` +
         `Est. Material: ${money(mat)} | Total (w/ ~35% labor): ${money(tot)}\n` +
-        `Est. Lifespan: ${spec.lifespan}\n\n` +
+        `Est. Lifespan: ${spec.lifespan}${noteBlock}\n` +
         `*Pre-Work Checklist:*\n${checklistLines}`;
 
       document.getElementById("wa-link").href = "https://wa.me/?text=" + encodeURIComponent(lastText);
+      renderPros();
+    }
+
+    function updateOnboard() {
+      const tradeObj = TRADES[currentTrade];
+      const name = document.getElementById("pro-name").value.trim() || "[Your Workshop / Name]";
+      const zone = document.getElementById("pro-zone").value.trim() || "[Your Area / Zone]";
+      const tier = document.getElementById("pro-tier").value;
+      const proof = document.getElementById("pro-proof").value.trim() || "[Completed jobs / spec compliance details]";
+
+      lastOnboardText =
+        `*BUILDSPEC PRO ONBOARDING*\n` +
+        `Name/Shop: ${name}\n` +
+        `Trade: ${tradeObj.label}\n` +
+        `Zone: ${zone}\n` +
+        `Target Tier: ${tier}\n` +
+        `Proof/Notes: ${proof}`;
+
+      document.getElementById("onboard-preview").textContent = lastOnboardText;
+      document.getElementById("onboard-wa").href = "https://wa.me/?text=" + encodeURIComponent(lastOnboardText);
     }
 
     function copySpec() {
@@ -742,6 +936,18 @@
         const t = document.getElementById("toast");
         t.style.display = "block";
         setTimeout(() => (t.style.display = "none"), 2000);
+      });
+    }
+
+    function copyOnboard() {
+      navigator.clipboard.writeText(lastOnboardText).then(() => {
+        const t = document.getElementById("toast");
+        t.textContent = "Pro application copied to clipboard.";
+        t.style.display = "block";
+        setTimeout(() => {
+          t.style.display = "none";
+          t.textContent = "Spec copied to clipboard.";
+        }, 2000);
       });
     }
 

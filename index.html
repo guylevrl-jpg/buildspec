@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUILDSPEC — Climate-Smart Specs, Build Steps &amp; Cost Estimator</title>
+  <title>BUILDSPEC — Multi-Trade Climate Specs, Build Steps &amp; Cost Estimator</title>
   <meta name="theme-color" content="#090D16" />
   <link rel="manifest" href="manifest.json" />
   <style>
@@ -28,17 +28,15 @@
       background-size: 28px 28px;
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 48px;
+      padding-bottom: 56px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 16px; }
     nav {
-      position: sticky; top: 0; z-index: 10;
+      position: sticky; top: 0; z-index: 20;
       background: rgba(9,13,22,.92); backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--line);
     }
-    .nav-inner {
-      height: 56px; display: flex; align-items: center; justify-content: space-between;
-    }
+    .nav-inner { height: 56px; display: flex; align-items: center; justify-content: space-between; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; }
     .logo {
       width: 32px; height: 32px; border-radius: 8px; background: var(--amber);
@@ -48,19 +46,34 @@
       font-size: 11px; padding: 3px 8px; border-radius: 999px;
       background: rgba(56,189,248,.12); color: var(--sky); border: 1px solid rgba(56,189,248,.25);
     }
-    header { padding: 36px 0 24px; }
-    .eyebrow { color: var(--amber); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
-    h1 { font-size: clamp(26px, 5vw, 44px); line-height: 1.1; font-weight: 900; letter-spacing: -.03em; margin-bottom: 12px; }
+    header { padding: 30px 0 18px; }
+    .eyebrow { color: var(--amber); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    h1 { font-size: clamp(24px, 4.8vw, 40px); line-height: 1.1; font-weight: 900; letter-spacing: -.03em; margin-bottom: 10px; }
     .accent-a { color: var(--amber); }
     .accent-s { color: var(--sky); }
-    .sub { color: var(--muted); max-width: 680px; font-size: 15px; }
-    .grid { display: grid; gap: 18px; margin-top: 20px; }
+    .sub { color: var(--muted); max-width: 720px; font-size: 14.5px; }
+
+    /* Trade Filter Bar (Jiji-style instant filter) */
+    .filter-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 4px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto; padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: var(--card); color: var(--muted); border: 1px solid var(--line);
+      cursor: pointer; transition: .15s ease;
+    }
+    .pill:hover { color: var(--text); border-color: #374151; }
+    .pill.active { background: var(--amber); color: #090d16; border-color: var(--amber); }
+
+    .grid { display: grid; gap: 18px; margin-top: 16px; }
     @media (min-width: 820px) { .grid { grid-template-columns: 5fr 7fr; align-items: start; } }
     .card {
       background: var(--card); border: 1px solid var(--line);
       border-radius: 16px; padding: 18px;
     }
-    .card h2 { font-size: 16px; margin-bottom: 12px; }
+    .card h2 { font-size: 16px; margin-bottom: 10px; }
     label {
       display: block; font-size: 11px; font-weight: 700; color: var(--muted);
       text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 6px;
@@ -107,57 +120,63 @@
       <div class="brand">
         <div class="logo">BS</div>
         <span>BUILDSPEC</span>
-        <span class="tag">PHASE 1</span>
+        <span class="tag">MULTI-TRADE v1.2</span>
       </div>
-      <span style="font-size:12px;color:var(--muted)">Fast Spec Engine</span>
+      <span style="font-size:12px;color:var(--muted)">6 Trades Live</span>
     </div>
   </nav>
 
   <div class="wrap">
     <header>
-      <div class="eyebrow">Stop Guessing Specs • Stop Losing Money</div>
-      <h1>Right metal for your <span class="accent-a">exact climate</span>. Verifiable <span class="accent-s">WhatsApp specs</span>.</h1>
-      <p class="sub">Phase 1: Welding &amp; Fabrication (gates, burglar-proof windows, railings). Pick your area, enter dimensions, and get instant material rules, primer specs, apprentice steps, and cost estimates.</p>
+      <div class="eyebrow">Filter by Trade • Match Your Climate • Send Spec</div>
+      <h1>Every trade built to <span class="accent-a">real specs</span>. Zero <span class="accent-s">guesswork</span>.</h1>
+      <p class="sub">Pick a trade below, select your area zone, enter dimensions, and get instant material rules, primer/adhesive specs, apprentice build steps, cost estimates, and a WhatsApp Spec Sheet.</p>
+
+      <div class="filter-bar" id="trade-pills">
+        <button class="pill active" onclick="setTrade('welding', this)">Welding &amp; Steel</button>
+        <button class="pill" onclick="setTrade('tiling', this)">Tiling &amp; Paving</button>
+        <button class="pill" onclick="setTrade('aluminum', this)">Aluminum &amp; Glass</button>
+        <button class="pill" onclick="setTrade('roofing', this)">Roofing &amp; Trusses</button>
+        <button class="pill" onclick="setTrade('carpentry', this)">Carpentry &amp; Cabinets</button>
+        <button class="pill" onclick="setTrade('painting', this)">Painting &amp; Waterproofing</button>
+      </div>
     </header>
 
     <div class="grid">
       <section class="card">
-        <h2>1. Configure Your Build</h2>
+        <h2 id="panel-title">Configure Welding Build</h2>
+
         <label for="env">Climate / Area Zone</label>
-        <select id="env">
-          <option value="coastal">Coastal / Salt-Air (e.g., Kokrobite, Beachfront)</option>
+        <select id="env" onchange="renderSpec()">
+          <option value="coastal">Coastal / Salt-Air (e.g., Kokrobite, Tema, Beachfront)</option>
           <option value="humid">Humid / Heavy Rain Zone</option>
           <option value="inland">Inland / Dry Zone</option>
         </select>
 
         <label for="project">Project Type</label>
-        <select id="project">
-          <option value="burglar_proof">Burglar-Proof Window</option>
-          <option value="main_gate">Main Sliding / Swing Gate</option>
-          <option value="railing">Balcony / Stair Railing</option>
-        </select>
+        <select id="project" onchange="renderSpec()"></select>
 
         <label for="budget">Durability / Budget Tier</label>
-        <select id="budget">
-          <option value="standard">Standard Spec (Cost-Smart)</option>
-          <option value="long_life">Long-Life (Heavy Protection)</option>
+        <select id="budget" onchange="renderSpec()">
+          <option value="standard">Standard Spec (Cost-Smart &amp; Solid)</option>
+          <option value="long_life">Long-Life (Maximum Protection)</option>
         </select>
 
         <div class="row2">
           <div>
-            <label for="width">Width (m)</label>
-            <input id="width" type="number" step="0.1" min="0.4" value="1.5" />
+            <label for="width">Width / Length (m)</label>
+            <input id="width" type="number" step="0.1" min="0.4" value="1.5" oninput="renderSpec()" />
           </div>
           <div>
-            <label for="height">Height (m)</label>
-            <input id="height" type="number" step="0.1" min="0.4" value="1.2" />
+            <label for="height">Height / Span (m)</label>
+            <input id="height" type="number" step="0.1" min="0.4" value="1.2" oninput="renderSpec()" />
           </div>
         </div>
 
         <label for="rate">Local Material Rate (GHS / m²)</label>
-        <input id="rate" type="number" step="10" min="50" value="650" />
+        <input id="rate" type="number" step="10" min="20" value="650" oninput="renderSpec()" />
 
-        <button class="btn btn-amber" onclick="renderSpec()">Generate Spec &amp; Cost</button>
+        <button class="btn btn-amber" onclick="renderSpec()">Update Spec &amp; Cost</button>
       </section>
 
       <section style="display:grid;gap:14px">
@@ -167,12 +186,12 @@
             <span id="out-lifespan" class="badge-life"></span>
           </div>
           <h2 id="out-material" style="font-size:19px;margin-bottom:6px"></h2>
-          <p style="font-size:13.5px;color:#d1d5db"><strong>Coating / Primer:</strong> <span id="out-coating"></span></p>
+          <p style="font-size:13.5px;color:#d1d5db"><strong>System / Prep:</strong> <span id="out-coating"></span></p>
 
           <div class="stats">
             <div class="stat"><div class="k">Area (+10%)</div><div id="out-area" class="v" style="color:var(--sky)"></div></div>
-            <div class="stat"><div class="k">Material</div><div id="out-mat-cost" class="v"></div></div>
-            <div class="stat"><div class="k">Total (~35% Labor)</div><div id="out-total-cost" class="v" style="color:var(--amber)"></div></div>
+            <div class="stat"><div class="k">Est. Material</div><div id="out-mat-cost" class="v"></div></div>
+            <div class="stat"><div class="k">Est. Total</div><div id="out-total-cost" class="v" style="color:var(--amber)"></div></div>
           </div>
 
           <div class="warn">
@@ -187,7 +206,7 @@
         </div>
 
         <div class="card">
-          <div class="section-title" style="color:var(--sky)">Workshop Steps (Apprentice Guide)</div>
+          <div class="section-title" style="color:var(--sky)">Workshop / Site Steps (Apprentice Guide)</div>
           <ol id="out-steps"></ol>
         </div>
 
@@ -201,313 +220,415 @@
   </div>
 
   <script>
-    const SPECS = {
-      coastal: {
-        burglar_proof: {
-          standard: {
-            material: "Hot-Dip Galvanized Square Pipe (1.5mm+ gauge)",
-            coating: "Zinc-rich / galvanized primer first coat + 2 coats exterior polyurethane",
-            avoid: "Untreated mild steel with ordinary red oxide paint (rusts quickly near salt air).",
-            lifespan: "12–18 yrs",
-            mult: 1.0,
-            why: "Salt spray carried by coastal winds pulls moisture onto bare steel and accelerates rusting. Galvanized pipe carries a zinc shield, and zinc-rich primer protects welded cuts before finish paint.",
-            steps: [
-              "Measure opening at top, middle, and bottom; cut frame bars cleanly to fit.",
-              "Check squareness by matching corner-to-corner diagonal measurements.",
-              "Mark bar spacing evenly (keep gaps tight, ~10–12 cm).",
-              "Tack weld corners and bars, re-check diagonals, then complete full welds.",
-              "Grind welds smooth, seal joints with cold-galvanizing spray, prime, and paint 2 coats."
-            ]
+    const TRADES = {
+      welding: {
+        label: "Welding & Steel",
+        defaultRate: 650,
+        projects: {
+          burglar_proof: {
+            label: "Burglar-Proof Window",
+            standard: {
+              material: "Hot-Dip Galvanized Square Pipe (1.5mm+ gauge)",
+              coastal: "Zinc-rich galvanized primer first coat + 2 coats exterior polyurethane.",
+              humid: "2 coats anti-rust zinc phosphate primer + 2 coats exterior enamel.",
+              inland: "1–2 coats red oxide / zinc primer + 2 coats UV-resistant enamel.",
+              avoid: "Thin 0.8–1.0mm mild steel pipes and painting over bare or unsealed weld seams.",
+              lifespan: "12–18 yrs",
+              mult: 1.0,
+              why: "Wall thickness gives security against bending, while zinc-rich primer protects welded cuts where rust always starts first in coastal and rainy weather.",
+              steps: [
+                "Measure opening at top, middle, and bottom; cut outer frame to tight fit.",
+                "Check squareness by matching diagonal corner-to-corner measurements.",
+                "Space inner bars evenly (~10–12 cm max gap).",
+                "Tack weld corners first, re-check square, then complete full welds.",
+                "Grind welds smooth, seal joints with zinc spray, prime, and paint 2 coats."
+              ]
+            },
+            long_life: {
+              material: "304/316 Stainless Steel or Heavy Powder-Coated Aluminum",
+              coastal: "Grade 316 marine stainless + stainless fasteners only.",
+              humid: "Grade 304 stainless or sealed powder-coated aluminum.",
+              inland: "Hot-dip galvanized 2.0mm or Grade 304 stainless.",
+              avoid: "Mixing mild-steel screws/hinges with stainless or aluminum (causes galvanic rust).",
+              lifespan: "25+ yrs",
+              mult: 1.65,
+              why: "Corrosion-resistant alloys form a passive protective layer that withstands salt air and humidity for decades without peeling paint.",
+              steps: [
+                "Confirm exact opening measurements and cut cleanly.",
+                "Use matching stainless/corrosion-proof fasteners only.",
+                "Weld/assemble cleanly and treat heat marks properly.",
+                "Anchor firmly and seal mounting points with exterior silicone."
+              ]
+            }
           },
-          long_life: {
-            material: "304/316 Stainless Steel or Powder-Coated Aluminum",
-            coating: "Grade 316 within 500m of the sea + stainless fasteners",
-            avoid: "Mixing mild-steel screws/hinges (triggers rapid galvanic rust).",
-            lifespan: "25+ yrs",
-            mult: 1.65,
-            why: "Marine-grade 316 stainless and quality coated aluminum resist salt pitting far longer in harsh coastal air.",
-            steps: [
-              "Measure opening accurately and cut frame pieces square.",
-              "Use stainless or corrosion-proof fasteners and spacers only.",
-              "Weld/assemble cleanly, treat heat marks, and test fit.",
-              "Anchor securely and seal holes with weatherproof exterior sealant."
-            ]
-          }
-        },
-        main_gate: {
-          standard: {
-            material: "Galvanized SHS Frame (2.0mm) + Sealed Heavy Rollers/Hinges",
-            coating: "Cold galvanizing spray on welds + zinc primer + 2 coats marine paint",
-            avoid: "Plain iron bearing rollers and unsealed bottom rails that trap rainwater.",
-            lifespan: "10–15 yrs",
-            mult: 1.1,
-            why: "Gates sit where splashed rain and salt concentrate. Sealing welds and draining hollow bottom frames prevents internal rust.",
-            steps: [
-              "Cut 2.0mm outer frame members so wide spans resist sagging.",
-              "Drill small drainage holes under bottom hollow rails.",
-              "Clamp and tack infill bars evenly, verifying squareness.",
-              "Weld/mount heavy-duty rollers or hinges and test smooth glide.",
-              "Seal welded joints with zinc spray, prime thoroughly, and paint 2 coats."
-            ]
+          main_gate: {
+            label: "Main Sliding / Swing Gate",
+            standard: {
+              material: "Galvanized SHS Frame (2.0mm) + Heavy Rollers/Hinges",
+              coastal: "Cold-galvanizing spray on welds + zinc primer + marine topcoat.",
+              humid: "Anti-rust primer + 2 coats weatherproof exterior enamel.",
+              inland: "Primer + 2 coats UV-resistant outdoor enamel.",
+              avoid: "Plain iron bearing rollers and unsealed bottom rails that trap rainwater.",
+              lifespan: "10–15 yrs",
+              mult: 1.1,
+              why: "Gates get splashed by rainwater and road grit daily. Drain holes under bottom hollow frames stop internal rot.",
+              steps: [
+                "Fabricate outer frame using 2.0mm gauge so wide spans do not sag.",
+                "Drill small drain holes on the underside of bottom hollow rails.",
+                "Tack infill bars evenly and verify level alignment.",
+                "Weld/mount heavy-duty sealed rollers or hinges and test glide.",
+                "Seal every weld seam with zinc spray, prime, and paint 2 coats."
+              ]
+            },
+            long_life: {
+              material: "Heavy-Gauge Coated Aluminum / 316 Stainless Frame",
+              coastal: "Marine powder finish + sealed stainless rollers & track.",
+              humid: "Exterior powder coat + heavy stainless hinges/rollers.",
+              inland: "2.0mm galvanized SHS + heavy industrial bearings.",
+              avoid: "Unprotected raw steel bottom tracks.",
+              lifespan: "25+ yrs",
+              mult: 1.75,
+              why: "Lighter frames reduce motor and roller wear while resisting salt-air corrosion.",
+              steps: [
+                "Verify pillar plumbness and track level before cutting.",
+                "Reinforce roller and hinge mounting zones.",
+                "Mount hardware cleanly and verify 2–3 cm bottom ground clearance.",
+                "Test full open/close travel smoothly."
+              ]
+            }
           },
-          long_life: {
-            material: "Heavy-Gauge Coated Aluminum / 316 Stainless Frame",
-            coating: "Exterior powder/marine finish + stainless rollers & hardware",
-            avoid: "Unprotected steel tracks or rust-prone hinges.",
-            lifespan: "25+ yrs",
-            mult: 1.75,
-            why: "Lighter weight reduces stress on rollers/motors while resisting coastal salt corrosion.",
-            steps: [
-              "Check pillar alignment and level before final cutting.",
-              "Assemble rigid frame and reinforce hardware mount points.",
-              "Mount sealed hardware and verify smooth travel clearance.",
-              "Inspect fasteners and clearances before handover."
-            ]
-          }
-        },
-        railing: {
-          standard: {
-            material: "Hot-Dip Galvanized Pipe (1.5mm–2.0mm)",
-            coating: "Zinc-rich primer first coat + 2 coats polyurethane enamel",
-            avoid: "Thin 1.0mm mild steel pipes that bend or rust through at base joints.",
-            lifespan: "12–18 yrs",
-            mult: 1.05,
-            why: "Balconies face sun, rain, and sea wind constantly. Proper gauge and primer stop flaking paint and rust stains.",
-            steps: [
-              "Mark post positions evenly (standard height: 90–100 cm).",
-              "Anchor base plates firmly into solid concrete.",
-              "Weld top handrail level and keep vertical spacing under 12 cm.",
-              "Apply zinc spray on base welds, prime, and apply 2 finish coats."
-            ]
-          },
-          long_life: {
-            material: "316 Stainless Steel Railing System",
-            coating: "Brushed or mirror finish + occasional fresh-water rinse",
-            avoid: "Low-grade bolts that rust and stain balcony tiles.",
-            lifespan: "25+ yrs",
-            mult: 1.7,
-            why: "316 stainless resists coastal pitting and keeps balconies clean for decades.",
-            steps: [
-              "Set stainless anchor bolts/flanges accurately.",
-              "Verify vertical plumb and level across the run.",
-              "Polish weld seams cleanly and seal base edges."
-            ]
-          }
-        }
-      },
-      humid: {
-        burglar_proof: {
-          standard: {
-            material: "Galvanized Square Pipe (1.5mm) or 1.5mm+ Primed Steel",
-            coating: "Anti-rust primer first coat + 2 coats weather-resistant enamel",
-            avoid: "Painting over damp, oily, or dusty metal.",
-            lifespan: "10–15 yrs",
-            mult: 0.95,
-            why: "High humidity causes condensation overnight. Clean dry metal + primer keeps moisture out.",
-            steps: [
-              "Clean oil/dust before cutting.",
-              "Cut frame square and mark uniform spacing.",
-              "Tack weld, check diagonals, finish welds.",
-              "Prime dry metal and apply 2 even topcoats."
-            ]
-          },
-          long_life: {
-            material: "Hot-Dip Galvanized Steel (1.5mm–2.0mm)",
-            coating: "Epoxy/zinc primer + UV-resistant outdoor topcoat",
-            avoid: "Open hollow pipe ends that let rainwater collect inside.",
-            lifespan: "20+ yrs",
-            mult: 1.35,
-            why: "Galvanized steel plus sealed ends prevents hidden internal corrosion.",
-            steps: [
-              "Cap or weld-seal every exposed pipe end.",
-              "Test-fit inside opening before final paint.",
-              "Prime weld seams and apply 2 finish coats."
-            ]
-          }
-        },
-        main_gate: {
-          standard: {
-            material: "1.5mm–2.0mm Galvanized or Primed SHS Frame",
-            coating: "Anti-rust primer + 2 coats exterior enamel",
-            avoid: "Skipping diagonal bracing on wide swing gates.",
-            lifespan: "10–14 yrs",
-            mult: 1.0,
-            why: "Bracing and bottom drainage keep gates straight and rust-free at the base.",
-            steps: [
-              "Square outer frame and add bracing if wide.",
-              "Add bottom drainage holes and mount hardware.",
-              "Weld cleanly, prime all joints, and paint 2 coats."
-            ]
-          },
-          long_life: {
-            material: "2.0mm Hot-Dip Galvanized Frame + Heavy Hardware",
-            coating: "Zinc-rich primer + polyurethane topcoat",
-            avoid: "Light-duty hinges on heavy gates.",
-            lifespan: "20+ yrs",
-            mult: 1.4,
-            why: "Heavy gauge and strong hardware handle wet seasons without sagging.",
-            steps: [
-              "Check pillar/track level and anchoring.",
-              "Assemble frame, infill, and hardware accurately.",
-              "Seal welds, prime, and apply 2 finish coats."
-            ]
-          }
-        },
-        railing: {
-          standard: {
-            material: "1.5mm Galvanized or Primed Steel Pipe",
-            coating: "Primer + 2 coats exterior enamel",
-            avoid: "Wide gaps larger than 12 cm.",
-            lifespan: "10–15 yrs",
-            mult: 0.95,
-            why: "Solid anchoring and exterior coating prevent peeling in damp weather.",
-            steps: [
-              "Anchor posts into solid concrete.",
-              "Set consistent height and spacing.",
-              "Smooth edges, prime, and paint 2 coats."
-            ]
-          },
-          long_life: {
-            material: "304 Stainless Steel Railing",
-            coating: "Brushed or mirror finish",
-            avoid: "Non-stainless bolts that streak tiles.",
-            lifespan: "25+ yrs",
-            mult: 1.55,
-            why: "304 stainless resists humid rust with minimal maintenance.",
-            steps: [
-              "Install stainless anchors plumb.",
-              "Assemble rails and polish joints.",
-              "Check firmness and seal bases."
-            ]
+          railing: {
+            label: "Balcony / Stair Railing",
+            standard: {
+              material: "Hot-Dip Galvanized Pipe (1.5mm–2.0mm)",
+              coastal: "Zinc-rich primer + 2 coats exterior polyurethane.",
+              humid: "Anti-rust primer + 2 coats exterior enamel.",
+              inland: "Primer + 2 coats enamel paint.",
+              avoid: "Anchoring posts into weak tile mortar instead of solid concrete.",
+              lifespan: "12–18 yrs",
+              mult: 1.05,
+              why: "Balcony railings face weather on all sides; proper thickness and sealed base welds stop rust streaks down walls and tiles.",
+              steps: [
+                "Mark anchor plate positions evenly (90–100 cm safety height).",
+                "Anchor firmly into structural concrete slab.",
+                "Weld top handrail level; keep baluster spacing under 12 cm.",
+                "Seal base welds with zinc spray, prime, and finish paint."
+              ]
+            },
+            long_life: {
+              material: "316 Stainless Steel Railing System",
+              coastal: "316 marine-grade finish (rinse periodically with fresh water).",
+              humid: "304 stainless brushed or mirror finish.",
+              inland: "304 stainless brushed or mirror finish.",
+              avoid: "Mild-steel anchor bolts that bleed rust stains onto balcony tiles.",
+              lifespan: "25+ yrs",
+              mult: 1.7,
+              why: "Clean modern look with zero repaint cycles.",
+              steps: [
+                "Mount stainless base flanges with stainless expansion bolts.",
+                "Align every post plumb and lock rails cleanly.",
+                "Polish weld seams smooth."
+              ]
+            }
           }
         }
       },
-      inland: {
-        burglar_proof: {
-          standard: {
-            material: "Mild Steel Square Pipe (1.5mm gauge)",
-            coating: "Primer first coat + 2 coats UV-resistant enamel",
-            avoid: "Thin 0.8mm–1.0mm pipes that bend easily.",
-            lifespan: "12–18 yrs",
-            mult: 0.85,
-            why: "In drier inland zones, solid gauge and clean welds give strong security affordably.",
-            steps: [
-              "Measure tightly and cut square frame.",
-              "Space security bars evenly and tack.",
-              "Check diagonals, finish welds, grind smooth.",
-              "Prime and apply 2 UV-resistant coats."
-            ]
+      tiling: {
+        label: "Tiling & Paving",
+        defaultRate: 180,
+        projects: {
+          bathroom_wet: {
+            label: "Bathroom / Wet Area Floor & Wall",
+            standard: {
+              material: "Matte / Anti-Slip Porcelain Tiles (R10–R11 slip rating)",
+              coastal: "Polymer-modified C2 tile adhesive + cementitious waterproofing membrane.",
+              humid: "Waterproofing membrane on wet zones + C2 adhesive + mold-resistant grout.",
+              inland: "Standard C1/C2 tile adhesive + quality waterproof grout.",
+              avoid: "Installing smooth polished floor tiles in wet showers or skipping waterproofing.",
+              lifespan: "15–25 yrs",
+              mult: 1.0,
+              why: "Hollow, lifting tiles happen when adhesive skins over before laying or skips back-buttering. Proper waterproofing stops dampness from eating through walls.",
+              steps: [
+                "Clean, level, and cure concrete screed; remove all dust and loose debris.",
+                "Apply waterproofing coat in wet areas and allow full curing.",
+                "Mix adhesive to creamy paste; comb with notched trowel and back-butter large tiles.",
+                "Keep consistent spacer joints and check gentle slope toward floor drain.",
+                "Wait 24 hours before grouting; seal grout lines cleanly."
+              ]
+            },
+            long_life: {
+              material: "Full-Body Vitrified Porcelain + Epoxy Grout",
+              coastal: "Flexible S1/C2 adhesive + 2-coat waterproof membrane + epoxy grout.",
+              humid: "C2 flexible adhesive + full wet-zone tanking + epoxy grout.",
+              inland: "C2 adhesive + stain-proof epoxy grout.",
+              avoid: "Laying over un-cured fresh screed.",
+              lifespan: "25+ yrs",
+              mult: 1.45,
+              why: "Epoxy grout does not absorb dirty water, soap scum, or mold—keeping bathrooms clean for decades.",
+              steps: [
+                "Verify moisture-free flat substrate before priming.",
+                "Apply 2 perpendicular coats of waterproofing membrane.",
+                "Lay tiles with 95%+ adhesive coverage and leveling clips.",
+                "Grout carefully with epoxy grout and wipe clean before haze sets."
+              ]
+            }
           },
-          long_life: {
-            material: "Hot-Dip Galvanized Steel (1.5mm+)",
-            coating: "Primer + UV-resistant topcoat",
-            avoid: "Skipping surface prep before priming.",
-            lifespan: "20+ yrs",
-            mult: 1.25,
-            why: "Extra corrosion margin plus UV-stable paint lasts for decades.",
-            steps: [
-              "Clean metal thoroughly.",
-              "Fabricate square frame and infill.",
-              "Prime and apply 2 finish coats."
-            ]
+          living_floor: {
+            label: "Living Room / Interior Floor",
+            standard: {
+              material: "Rectified Porcelain Floor Tiles (60x60cm or 60x120cm)",
+              coastal: "C2 polymer-modified adhesive + breathable screed check.",
+              humid: "C2 tile adhesive + 2–3mm spacer joints for expansion.",
+              inland: "C1/C2 adhesive + even notched trowel bed.",
+              avoid: "Zero-gap butt-joint laying (causes tiles to pop/tent during temperature swings).",
+              lifespan: "20+ yrs",
+              mult: 1.0,
+              why: "Small spacer joints absorb thermal expansion and slight slab movement so tiles never tent or crack later.",
+              steps: [
+                "Snap chalk reference lines from room center for balanced cut edges.",
+                "Check floor flatness with a straightedge; fill low dips before tiling.",
+                "Use leveling clips on large-format tiles to eliminate lippage.",
+                "Keep foot traffic off for 24 hours before grouting."
+              ]
+            },
+            long_life: {
+              material: "Heavy-Duty Full-Body Porcelain Slab",
+              coastal: "S1 flexible adhesive + movement expansion joints every 4–5m.",
+              humid: "S1 flexible adhesive + perimeter expansion gap.",
+              inland: "C2 adhesive + silicone movement joints.",
+              avoid: "Spreading adhesive over too large an area where it dries before placing tiles.",
+              lifespan: "30+ yrs",
+              mult: 1.5,
+              why: "Full-body color runs through the entire tile thickness, so chips or wear remain invisible.",
+              steps: [
+                "Prime dusty screeds with bonding primer.",
+                "Back-butter every large tile for full contact (zero hollow sound).",
+                "Leave expansion gaps along walls covered later by skirting."
+              ]
+            }
           }
-        },
-        main_gate: {
-          standard: {
-            material: "Mild Steel SHS Frame (1.5mm–2.0mm)",
-            coating: "Primer + 2 coats UV-resistant enamel",
-            avoid: "Uneven hinges/rollers causing drag.",
-            lifespan: "12–16 yrs",
-            mult: 0.9,
-            why: "Proper frame thickness and alignment prevent sagging.",
-            steps: [
-              "Build outer frame square and brace if wide.",
-              "Mount rollers/hinges and test glide.",
-              "Prime welds and paint 2 coats."
-            ]
-          },
-          long_life: {
-            material: "Galvanized SHS Frame (2.0mm)",
-            coating: "Zinc primer + polyurethane topcoat",
-            avoid: "Weak bottom track alignment.",
-            lifespan: "22+ yrs",
-            mult: 1.3,
-            why: "Maximum rigidity and long service life.",
-            steps: [
-              "Verify level alignment and anchoring.",
-              "Weld frame, infill, and hardware.",
-              "Prime and apply 2 durable coats."
-            ]
+        }
+      },
+      aluminum: {
+        label: "Aluminum & Glass",
+        defaultRate: 850,
+        projects: {
+          sliding_window: {
+            label: "Sliding Window System",
+            standard: {
+              material: "Powder-Coated Aluminum Profile (1.4mm–1.6mm wall) + 5mm/6mm Glass",
+              coastal: "Marine-anodized/powder coat + stainless rollers/screws + drainage slots.",
+              humid: "Sealed perimeter neutral silicone + clear track weep holes.",
+              inland: "Powder-coated aluminum + smooth double-wheel rollers.",
+              avoid: "Thin 1.0mm frames and non-stainless screws that seize up or leak in heavy rain.",
+              lifespan: "15–20 yrs",
+              mult: 1.0,
+              why: "Track weep holes let driving rainwater drain outside instead of spilling onto your interior walls and paint.",
+              steps: [
+                "Measure opening top, mid, and bottom; confirm wall reveals are square.",
+                "Assemble frame tightly and verify track drainage slots face outward.",
+                "Mount sash with adjustable corrosion-resistant rollers.",
+                "Seal exterior frame-to-wall perimeter with weatherproof neutral silicone."
+              ]
+            },
+            long_life: {
+              material: "Heavy Thermal/Architectural Aluminum + Tempered/Laminated Glass",
+              coastal: "Marine-grade finish + 316 stainless hardware.",
+              humid: "Multi-point locking + double weather-strip seals.",
+              inland: "Heavy-duty frame + tinted/low-E solar control glass.",
+              avoid: "Cheap acidic silicone that corrodes frame finishes.",
+              lifespan: "25+ yrs",
+              mult: 1.55,
+              why: "Tempered/laminated glass resists impact and reduces heat/noise far better than thin float glass.",
+              steps: [
+                "Anchor outer frame plumb using corrosion-resistant fasteners.",
+                "Verify multi-point lock alignment and smooth glide.",
+                "Perform water-hose check along sill track after sealing."
+              ]
+            }
           }
-        },
-        railing: {
-          standard: {
-            material: "Mild Steel Pipe (1.5mm gauge)",
-            coating: "Primer + 2 coats enamel paint",
-            avoid: "Rough weld splatter on handrails.",
-            lifespan: "12–18 yrs",
-            mult: 0.85,
-            why: "Smoothly finished 1.5mm steel stays strong in dry climates.",
-            steps: [
-              "Anchor posts into solid concrete.",
-              "Weld level rails and even balusters.",
-              "Smooth handrails, prime, and paint."
-            ]
-          },
-          long_life: {
-            material: "304 Stainless Steel Railing",
-            coating: "Brushed or mirror finish",
-            avoid: "Shallow anchors in weak mortar.",
-            lifespan: "25+ yrs",
-            mult: 1.5,
-            why: "Clean modern look with zero repainting.",
-            steps: [
-              "Anchor deep into solid concrete.",
-              "Align posts and rails accurately.",
-              "Polish joints and test stability."
-            ]
+        }
+      },
+      roofing: {
+        label: "Roofing & Trusses",
+        defaultRate: 140,
+        projects: {
+          pitched_roof: {
+            label: "Pitched Residential Roof",
+            standard: {
+              material: "Aluzinc / Color-Coated Aluminum Roofing Sheet (0.40mm–0.45mm+)",
+              coastal: "High-grade aluminum (0.45mm+) + stainless/neoprene washer screws.",
+              humid: "0.40mm+ aluzinc/aluminum + overlapped ridges & valley flashing.",
+              inland: "0.40mm+ color-coated sheet + proper purlin spacing.",
+              avoid: "Paper-thin gauges and missing rubber washers on roof screws (primary source of leaks).",
+              lifespan: "20–30 yrs",
+              mult: 1.0,
+              why: "Most roof leaks start at poorly fastened screws or tight overlaps—not the sheet itself.",
+              steps: [
+                "Inspect timber/steel truss spacing and verify straight purlin lines.",
+                "Lay sheets from downwind side upward with full side/end overlap.",
+                "Drive screws straight (never over-tighten and crush the rubber washer).",
+                "Seal ridge caps, hips, and flashing joints cleanly."
+              ]
+            },
+            long_life: {
+              material: "Stone-Coated Roof Tiles or 0.50mm+ Standing Seam Aluminum",
+              coastal: "0.50mm+ marine-coated aluminum + stainless concealed clips.",
+              humid: "Stone-coated system + breathable underlayment membrane.",
+              inland: "Standing seam or stone-coated tiles + radiant heat barrier.",
+              avoid: "Skipping underlayment/sarking membrane in heavy rain zones.",
+              lifespan: "35+ yrs",
+              mult: 1.65,
+              why: "Concealed fasteners eliminate exposed screw holes while reducing rain noise and attic heat.",
+              steps: [
+                "Install breathable waterproof underlayment across rafters/deck.",
+                "Clip panels accurately without piercing exposed water channels.",
+                "Finish valleys and parapet flashings watertight."
+              ]
+            }
+          }
+        }
+      },
+      carpentry: {
+        label: "Carpentry & Cabinets",
+        defaultRate: 550,
+        projects: {
+          kitchen_cabinet: {
+            label: "Kitchen Cabinets / Wardrobes",
+            standard: {
+              material: "Moisture-Resistant HDF / Marine Plywood Carcass + Edge Banding",
+              coastal: "PVC/waterproof edge banding + stainless soft-close hinges.",
+              humid: "Sealed moisture-resistant core + sink-base waterproof sheet.",
+              inland: "Laminated HDF/plywood + sealed bottom edges.",
+              avoid: "Low-density raw particle board near sinks/humid kitchens (swells rapidly).",
+              lifespan: "12–18 yrs",
+              mult: 1.0,
+              why: "Humidity enters through unsealed cut edges—clean edge banding doubles cabinet life.",
+              steps: [
+                "Measure wall plumbness and floor level before cutting panels.",
+                "Seal all exposed cut edges with matching edge banding.",
+                "Use moisture-resistant legs/plinth to keep bottom boxes off wet floors.",
+                "Hang doors with adjustable soft-close hinges and verify even reveals."
+              ]
+            },
+            long_life: {
+              material: "Full Marine Plywood / Aluminum-Composite Sink Base + Soft-Close Hardware",
+              coastal: "304 stainless hinges/slides + solid waterproof PVC board under sink.",
+              humid: "Marine plywood + sealed laminate inside and out.",
+              inland: "Heavy hardwood frame + marine ply shelves.",
+              avoid: "Cheap metal hinges that rust or sag within a year.",
+              lifespan: "25+ yrs",
+              mult: 1.5,
+              why: "Marine-grade cores resist steam, splashes, and termite risk far better than standard boards.",
+              steps: [
+                "Pre-cut cabinet modules cleanly and dry-fit against walls.",
+                "Install waterproof tray/sheet inside sink unit.",
+                "Anchor wall units solidly into masonry/studs, never loose plaster."
+              ]
+            }
+          }
+        }
+      },
+      painting: {
+        label: "Painting & Waterproofing",
+        defaultRate: 65,
+        projects: {
+          exterior_wall: {
+            label: "Exterior / Damp-Prone Walls",
+            standard: {
+              material: "Alkali-Resistant Primer + 2 Coats Weather-Shield Exterior Emulsion",
+              coastal: "Anti-fungal damp sealer primer + salt-resistant elastomeric topcoat.",
+              humid: "Alkali-resistant primer + mold-resistant exterior emulsion.",
+              inland: "Exterior masonry primer + UV-stable acrylic emulsion.",
+              avoid: "Painting straight over chalky, dusty, or damp walls without primer.",
+              lifespan: "6–10 yrs",
+              mult: 1.0,
+              why: "Peeling paint is caused by trapped moisture or salt crystals (efflorescence) pushing from behind—primer locks the wall down first.",
+              steps: [
+                "Scrape flaking paint, brush dust/salt deposits, and repair hairline cracks.",
+                "Verify wall is fully dry before opening primer.",
+                "Apply 1 even coat of alkali-resistant sealer/primer and let dry.",
+                "Apply 2 full topcoats allowing proper drying time between coats."
+              ]
+            },
+            long_life: {
+              material: "Elastomeric Waterproof Coating System",
+              coastal: "Deep-penetrating salt-block primer + 2 coats elastomeric membrane.",
+              humid: "Waterproof breathable exterior sealer + elastomeric topcoat.",
+              inland: "Silicone-enhanced UV/heat-reflective exterior coat.",
+              avoid: "Thinning paint excessively with water to stretch coverage.",
+              lifespan: "12–15 yrs",
+              mult: 1.45,
+              why: "Elastomeric coatings stretch slightly over tiny masonry cracks, blocking wind-driven rain.",
+              steps: [
+                "Pressure-wash or thoroughly clean facade and patch cracks.",
+                "Prime bare plaster thoroughly.",
+                "Roll 2 thick, even coats in cool morning/late-afternoon hours."
+              ]
+            }
           }
         }
       }
     };
 
+    let currentTrade = "welding";
     let lastText = "";
     const money = n => "GHS " + Math.round(n).toLocaleString();
 
+    function setTrade(tradeKey, btn) {
+      currentTrade = tradeKey;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+
+      const t = TRADES[tradeKey];
+      document.getElementById("panel-title").textContent = "Configure " + t.label + " Build";
+      document.getElementById("rate").value = t.defaultRate;
+
+      const projSelect = document.getElementById("project");
+      projSelect.innerHTML = Object.entries(t.projects)
+        .map(([k, v]) => `<option value="${k}">${v.label}</option>`)
+        .join("");
+
+      renderSpec();
+    }
+
     function renderSpec() {
-      const env = document.getElementById("env");
-      const proj = document.getElementById("project");
-      const bud = document.getElementById("budget");
+      const envEl = document.getElementById("env");
+      const projEl = document.getElementById("project");
+      const budEl = document.getElementById("budget");
+      const env = envEl.value;
       const w = Math.max(0.2, parseFloat(document.getElementById("width").value) || 1);
       const h = Math.max(0.2, parseFloat(document.getElementById("height").value) || 1);
-      const rate = Math.max(10, parseFloat(document.getElementById("rate").value) || 650);
+      const rate = Math.max(10, parseFloat(document.getElementById("rate").value) || 100);
 
-      const d = SPECS[env.value][proj.value][bud.value];
+      const tradeObj = TRADES[currentTrade];
+      const projObj = tradeObj.projects[projEl.value];
+      const spec = projObj[budEl.value];
+
       const area = w * h * 1.1;
-      const mat = area * rate * d.mult;
+      const mat = area * rate * spec.mult;
       const tot = mat * 1.35;
 
-      document.getElementById("out-lifespan").textContent = d.lifespan + " est.";
-      document.getElementById("out-material").textContent = d.material;
-      document.getElementById("out-coating").textContent = d.coating;
+      document.getElementById("out-lifespan").textContent = spec.lifespan + " est.";
+      document.getElementById("out-material").textContent = spec.material;
+      document.getElementById("out-coating").textContent = spec[env];
       document.getElementById("out-area").textContent = area.toFixed(2) + " m²";
       document.getElementById("out-mat-cost").textContent = money(mat);
       document.getElementById("out-total-cost").textContent = money(tot);
-      document.getElementById("out-avoid").textContent = d.avoid;
-      document.getElementById("out-why").textContent = d.why;
-
-      const list = document.getElementById("out-steps");
-      list.innerHTML = d.steps.map(s => `<li>${s}</li>`).join("");
+      document.getElementById("out-avoid").textContent = spec.avoid;
+      document.getElementById("out-why").textContent = spec.why;
+      document.getElementById("out-steps").innerHTML = spec.steps.map(s => `<li>${s}</li>`).join("");
 
       lastText =
         `*BUILDSPEC SPEC SHEET*\n` +
-        `Zone: ${env.options[env.selectedIndex].text}\n` +
-        `Project: ${proj.options[proj.selectedIndex].text} (${w}m x ${h}m)\n` +
-        `Material: ${d.material}\n` +
-        `Coating: ${d.coating}\n` +
-        `Avoid: ${d.avoid}\n` +
+        `Trade: ${tradeObj.label}\n` +
+        `Zone: ${envEl.options[envEl.selectedIndex].text}\n` +
+        `Project: ${projObj.label} (${w}m x ${h}m)\n` +
+        `Material: ${spec.material}\n` +
+        `System/Prep: ${spec[env]}\n` +
+        `Avoid: ${spec.avoid}\n` +
         `Est. Material: ${money(mat)} | Total (w/ ~35% labor): ${money(tot)}\n` +
-        `Est. Lifespan: ${d.lifespan}`;
+        `Est. Lifespan: ${spec.lifespan}`;
 
       document.getElementById("wa-link").href = "https://wa.me/?text=" + encodeURIComponent(lastText);
     }
@@ -523,7 +644,7 @@
     if ("serviceWorker" in navigator) {
       addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
     }
-    renderSpec();
+    setTrade("welding", document.querySelector(".pill"));
   </script>
 </body>
 </html>

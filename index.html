@@ -122,6 +122,14 @@
     .trust-item span { color: var(--muted); }
     .section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
     ol { padding-left: 18px; font-size: 13.5px; color: #d1d5db; display: grid; gap: 6px; }
+    .chk-list { list-style: none; display: grid; gap: 8px; font-size: 13px; color: #d1d5db; }
+    .chk-list label {
+      display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 0;
+      text-transform: none; letter-spacing: normal; font-size: 13px; font-weight: 500; color: #e5e7eb; cursor: pointer;
+    }
+    .chk-list input[type="checkbox"] {
+      width: 16px; height: 16px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--green);
+    }
     .badge-life {
       font-size: 11px; font-weight: 700; color: #6ee7b7;
       background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.3);
@@ -137,7 +145,7 @@
       <div class="brand">
         <div class="logo">BS</div>
         <span>BUILDSPEC</span>
-        <span class="tag">MULTI-TRADE v1.3</span>
+        <span class="tag">MULTI-TRADE v1.4</span>
       </div>
       <span style="font-size:12px;color:var(--muted)">6 Trades Live</span>
     </div>
@@ -249,6 +257,11 @@
           <ol id="out-steps"></ol>
         </div>
 
+        <div class="card">
+          <div class="section-title" style="color:var(--green)">Pre-Work Verification Checklist</div>
+          <ul class="chk-list" id="out-checklist"></ul>
+        </div>
+
         <div class="actions">
           <a id="wa-link" href="#" target="_blank" rel="noopener" class="btn btn-green">Send Spec on WhatsApp</a>
           <button type="button" onclick="copySpec()" class="btn btn-dark">Copy Text</button>
@@ -263,6 +276,11 @@
       welding: {
         label: "Welding & Steel",
         defaultRate: 650,
+        checklist: [
+          "Confirm exact metal gauge/thickness and primary coat before materials are bought.",
+          "Agree on diagonal squareness check and weld seam primer protection.",
+          "Confirm milestone payment stages before fabrication starts."
+        ],
         projects: {
           burglar_proof: {
             label: "Burglar-Proof Window",
@@ -375,6 +393,11 @@
       tiling: {
         label: "Tiling & Paving",
         defaultRate: 180,
+        checklist: [
+          "Verify screed curing/flatness and waterproofing scope in wet zones.",
+          "Confirm tile grade, adhesive spec, and grout type before purchase.",
+          "Keep +10% wastage allowance so matching dye-lot tiles stay on site."
+        ],
         projects: {
           bathroom_wet: {
             label: "Bathroom / Wet Area Floor & Wall",
@@ -451,6 +474,11 @@
       aluminum: {
         label: "Aluminum & Glass",
         defaultRate: 850,
+        checklist: [
+          "Confirm profile wall thickness, glass thickness, and hardware finish.",
+          "Verify exterior drainage/weep holes and weatherproof perimeter sealant.",
+          "Check smooth sliding/locking action before final sign-off."
+        ],
         projects: {
           sliding_window: {
             label: "Sliding Window System",
@@ -491,6 +519,11 @@
       roofing: {
         label: "Roofing & Trusses",
         defaultRate: 140,
+        checklist: [
+          "Verify sheet thickness/gauge and proper rubber-washer fasteners.",
+          "Confirm ridge cap, flashing, and overlap coverage before installation.",
+          "Inspect roof joints after first heavy rain or water test."
+        ],
         projects: {
           pitched_roof: {
             label: "Pitched Residential Roof",
@@ -531,6 +564,11 @@
       carpentry: {
         label: "Carpentry & Cabinets",
         defaultRate: 550,
+        checklist: [
+          "Confirm moisture-resistant board spec and edge-banding on all cuts.",
+          "Verify wet-area protection under sinks and durable hinge/runner hardware.",
+          "Check door alignment, smooth drawers, and solid wall anchoring."
+        ],
         projects: {
           kitchen_cabinet: {
             label: "Kitchen Cabinets / Wardrobes",
@@ -571,6 +609,11 @@
       painting: {
         label: "Painting & Waterproofing",
         defaultRate: 65,
+        checklist: [
+          "Ensure walls are clean, patched, and dry before primer goes on.",
+          "Confirm primer + full topcoat count (no over-watering paint).",
+          "Check uniform finish and coverage across walls before final payment."
+        ],
         projects: {
           exterior_wall: {
             label: "Exterior / Damp-Prone Walls",
@@ -672,6 +715,13 @@
       document.getElementById("out-why").textContent = spec.why;
       document.getElementById("out-steps").innerHTML = spec.steps.map(s => `<li>${s}</li>`).join("");
 
+      const chkEl = document.getElementById("out-checklist");
+      chkEl.innerHTML = tradeObj.checklist
+        .map((item, idx) => `<li><label><input type="checkbox" id="chk-${idx}" /><span>${item}</span></label></li>`)
+        .join("");
+
+      const checklistLines = tradeObj.checklist.map(item => `- [ ] ${item}`).join("\n");
+
       lastText =
         `*BUILDSPEC SPEC SHEET*\n` +
         `Trade: ${tradeObj.label}\n` +
@@ -681,7 +731,8 @@
         `System/Prep: ${spec[env]}\n` +
         `Avoid: ${spec.avoid}\n` +
         `Est. Material: ${money(mat)} | Total (w/ ~35% labor): ${money(tot)}\n` +
-        `Est. Lifespan: ${spec.lifespan}`;
+        `Est. Lifespan: ${spec.lifespan}\n\n` +
+        `*Pre-Work Checklist:*\n${checklistLines}`;
 
       document.getElementById("wa-link").href = "https://wa.me/?text=" + encodeURIComponent(lastText);
     }

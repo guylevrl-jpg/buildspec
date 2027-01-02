@@ -33,7 +33,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 64px;
+      padding-bottom: 96px;
       -webkit-font-smoothing: antialiased;
     }
     .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
@@ -274,6 +274,92 @@
       background: var(--surface); border: 1px solid var(--line);
       border-radius: 10px; padding: 12px; margin-top: 12px;
     }
+
+    /* Floating SpecGuide AI Assistant */
+    .ai-fab {
+      position: fixed; right: 18px; bottom: 18px; z-index: 40;
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 16px; border-radius: 999px;
+      background: var(--brand); color: #ffffff; border: 1px solid var(--line-strong);
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, .18);
+    }
+    .ai-fab:hover { opacity: .94; }
+    .ai-dot {
+      width: 9px; height: 9px; border-radius: 999px; background: #22c55e;
+    }
+    .ai-drawer {
+      position: fixed; right: 18px; bottom: 76px; z-index: 45;
+      width: min(410px, calc(100vw - 36px));
+      max-height: min(74vh, 620px);
+      background: var(--surface); border: 1px solid var(--line-strong);
+      border-radius: 16px; box-shadow: 0 18px 40px rgba(15, 23, 42, .2);
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .ai-drawer.open { display: flex; }
+    .ai-head {
+      padding: 13px 15px; border-bottom: 1px solid var(--line);
+      background: var(--surface-alt);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .ai-head strong { font-size: 14px; color: var(--brand); display: block; }
+    .ai-head span { font-size: 11.5px; color: var(--muted); }
+    .ai-close {
+      background: var(--surface); border: 1px solid var(--line-strong);
+      color: var(--brand); border-radius: 8px; padding: 5px 9px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .ai-loc-bar {
+      padding: 8px 14px; border-bottom: 1px solid var(--line);
+      background: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; color: var(--muted);
+    }
+    .ai-loc-btn {
+      padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line-strong);
+      background: var(--surface-alt); color: var(--brand); font-size: 11px; font-weight: 700;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .ai-msgs {
+      padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      flex: 1 1 auto;
+    }
+    .ai-msg {
+      padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45;
+      white-space: pre-line;
+    }
+    .ai-msg.bot {
+      background: var(--surface-alt); border: 1px solid var(--line); color: var(--text);
+    }
+    .ai-msg.user {
+      background: var(--brand); color: #ffffff; align-self: flex-end; max-width: 88%;
+    }
+    .ai-jump-btn {
+      margin-top: 8px; padding: 7px 11px; border-radius: 8px;
+      border: 1px solid var(--accent); background: var(--accent-soft);
+      color: #0369a1; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-block;
+    }
+    .ai-prompts {
+      padding: 0 14px 10px; display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .ai-chip {
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: var(--surface-alt); border: 1px solid var(--line); color: var(--brand);
+      cursor: pointer;
+    }
+    .ai-chip:hover { border-color: var(--accent); }
+    .ai-form {
+      padding: 10px 12px; border-top: 1px solid var(--line);
+      background: var(--surface-alt); display: flex; gap: 8px;
+    }
+    .ai-form input {
+      margin: 0; padding: 9px 11px; font-size: 13px; flex: 1 1 auto;
+    }
+    .ai-send {
+      padding: 0 14px; border-radius: 10px; border: 0;
+      background: var(--brand); color: #ffffff; font-size: 13px; font-weight: 700;
+      cursor: pointer; flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -282,9 +368,9 @@
       <div class="brand">
         <div class="logo">BS</div>
         <span>BUILDSPEC</span>
-        <span class="tag">v2.2</span>
+        <span class="tag">v2.3</span>
       </div>
-      <span class="nav-meta">6 Trades • Climate Specs</span>
+      <span class="nav-meta">6 Trades • Climate Specs + AI</span>
     </div>
   </nav>
 
@@ -415,7 +501,7 @@
       </section>
     </div>
 
-    <section class="card dir-section">
+    <section class="card dir-section" id="directory-section">
       <div class="dir-top">
         <div>
           <div class="section-title" style="margin-bottom:2px">Matched Artisans</div>
@@ -430,7 +516,7 @@
       </div>
       <div class="pro-grid" id="pro-grid"></div>
 
-      <div class="onboard-box">
+      <div class="onboard-box" id="onboard-section">
         <div class="section-title">Artisan Onboarding &amp; Tier Application</div>
         <div class="row2">
           <div>
@@ -465,8 +551,47 @@
     </section>
   </div>
 
+  <!-- Floating SpecGuide AI Assistant -->
+  <button type="button" class="ai-fab" onclick="toggleAiDrawer()" aria-label="Open SpecGuide AI">
+    <span class="ai-dot"></span>
+    <span>SpecGuide AI</span>
+  </button>
+
+  <aside class="ai-drawer" id="ai-drawer" aria-label="SpecGuide AI Assistant">
+    <div class="ai-head">
+      <div>
+        <strong>SpecGuide AI</strong>
+        <span>Spec coach, navigation &amp; verified pro finder</span>
+      </div>
+      <button type="button" class="ai-close" onclick="toggleAiDrawer()">Close</button>
+    </div>
+
+    <div class="ai-loc-bar">
+      <span id="ai-loc-status">Area: Not set yet</span>
+      <button type="button" class="ai-loc-btn" onclick="requestUserLocation()">Use My Location</button>
+    </div>
+
+    <div class="ai-msgs" id="ai-msgs">
+      <div class="ai-msg bot">Hey—tell me what you're building or looking for (like <strong>"how do I get a solid gate"</strong>, <strong>"verified welder near me"</strong>, or <strong>"I'm confused"</strong>). I'll break down the spec, jump the page to the right trade, and check verified artisans in your area.</div>
+    </div>
+
+    <div class="ai-prompts">
+      <button type="button" class="ai-chip" onclick="sendQuickAi('How do I get a solid gate?')">Solid gate guide</button>
+      <button type="button" class="ai-chip" onclick="sendQuickAi('I need a verified welder')">Verified welder</button>
+      <button type="button" class="ai-chip" onclick="sendQuickAi('I am confused where to start')">Help me start</button>
+    </div>
+
+    <form class="ai-form" onsubmit="handleAiSubmit(event)">
+      <input id="ai-input" type="text" placeholder="Ask about specs, trades, or verified pros..." autocomplete="off" />
+      <button type="submit" class="ai-send">Ask</button>
+    </form>
+  </aside>
+
   <script>
-    /* Add verified artisans here only after real verification. */
+    /* Add verified artisans here only after real verification.
+       Example entry once verified:
+       { name: "Shop Name", tier: 3, zone: "Kasoa / Accra", rating: 4.9, reviews: 24, note: "Verified spec log" }
+    */
     const TRADES = {
       welding: {
         label: "Welding & Steel",
@@ -854,7 +979,7 @@
       }
     };
 
-    const STORAGE_KEY = "buildspec_saved_specs_v22";
+    const STORAGE_KEY = "buildspec_saved_specs_v23";
     const TIER_LABELS = {
       1: { text: "Tier 1 • ID & Shop", cls: "t1" },
       2: { text: "Tier 2 • Portfolio", cls: "t2" },
@@ -865,6 +990,7 @@
     let currentTierFilter = "all";
     let lastText = "";
     let lastOnboardText = "";
+    let detectedAreaLabel = "";
     const money = n => "GHS " + Math.round(n).toLocaleString();
 
     function showToast(msg) {
@@ -928,6 +1054,7 @@
 
       grid.innerHTML = filtered.map(pro => {
         const badge = TIER_LABELS[pro.tier];
+        const ratingLine = pro.rating ? ` • ★ ${pro.rating}${pro.reviews ? ` (${pro.reviews} reviews)` : ""}` : "";
         const msg = `Hello ${pro.name}, I generated this BUILDSPEC sheet and would like to discuss:\n\n${lastText}`;
         const url = "https://wa.me/?text=" + encodeURIComponent(msg);
         return `
@@ -935,7 +1062,7 @@
             <div>
               <span class="pro-badge ${badge.cls}">${badge.text}</span>
               <div class="pro-name">${pro.name}</div>
-              <div class="pro-meta">${pro.zone}</div>
+              <div class="pro-meta">${pro.zone}${ratingLine}</div>
               <div class="pro-note">${pro.note}</div>
             </div>
             <a href="${url}" target="_blank" rel="noopener" class="pro-btn">Send Spec to ${pro.name.split(" ")[0]}</a>
@@ -1112,11 +1239,161 @@
       navigator.clipboard.writeText(lastOnboardText).then(() => showToast("Pro application copied to clipboard."));
     }
 
-    if ("serviceWorker" in navigator) {
-      addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=2.2").catch(() => {}));
+    /* SpecGuide AI Assistant */
+    function toggleAiDrawer() {
+      const drawer = document.getElementById("ai-drawer");
+      drawer.classList.toggle("open");
+      if (drawer.classList.contains("open")) {
+        document.getElementById("ai-input").focus();
+      }
     }
-    setTrade("welding", document.querySelector("#trade-pills .pill"));
-    renderSavedSpecs();
-  </script>
-</body>
-</html>
+
+    function appendAiMessage(text, sender = "bot", actionConfig = null) {
+      const msgs = document.getElementById("ai-msgs");
+      const div = document.createElement("div");
+      div.className = "ai-msg " + sender;
+      div.textContent = text;
+
+      if (actionConfig && actionConfig.label && typeof actionConfig.onClick === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ai-jump-btn";
+        btn.textContent = actionConfig.label;
+        btn.onclick = actionConfig.onClick;
+        div.appendChild(document.createElement("br"));
+        div.appendChild(btn);
+      }
+
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function requestUserLocation() {
+      const statusEl = document.getElementById("ai-loc-status");
+      if (!navigator.geolocation) {
+        statusEl.textContent = "Area: GPS unavailable (select zone manually)";
+        appendAiMessage("GPS isn't supported in this browser—pick a climate zone on the left or mention your town (like Kasoa, Kokrobite, or Accra) in chat.");
+        return;
+      }
+      statusEl.textContent = "Checking location...";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude.toFixed(2);
+          const lon = pos.coords.longitude.toFixed(2);
+          detectedAreaLabel = `GPS (${lat}, ${lon})`;
+          statusEl.textContent = "Area: " + detectedAreaLabel;
+          appendAiMessage(`Location enabled (${detectedAreaLabel}). When verified artisans are onboarded into the directory, I'll prioritize matching pros for your trade and zone.`);
+        },
+        () => {
+          statusEl.textContent = "Area: Permission skipped";
+          appendAiMessage("Location permission wasn't granted—no problem. You can still type your town/zone (for example, Kasoa or Coastal) and I'll match against listed pros or guide you to the right spec.");
+        },
+        { enableHighAccuracy: false, timeout: 8000 }
+      );
+    }
+
+    function buildAiReply(rawText) {
+      const q = rawText.toLowerCase();
+
+      // Mentioned location hint (e.g., Kasoa, Kokrobite, Tema, Accra)
+      const areaMatch = rawText.match(/\b(kasoa|kokrobite|tema|accra|kumasi|takoradi|madina|spintex|weija|nyanyano)\b/i);
+      if (areaMatch) {
+        detectedAreaLabel = areaMatch[1][0].toUpperCase() + areaMatch[1].slice(1).toLowerCase();
+        document.getElementById("ai-loc-status").textContent = "Area: " + detectedAreaLabel;
+      }
+
+      // 1. Pro / Artisan lookup intent
+      if (/(verified|artisan|pro|welder|tiler|plumber|carpenter|painter|roofer|near me|around me|kasoa)/i.test(q)) {
+        const tradeKey = /tile|paving|bath|floor/i.test(q) ? "tiling"
+          : /roof|truss|sheet/i.test(q) ? "roofing"
+          : /aluminum|glass|window/i.test(q) ? "aluminum"
+          : /cabinet|wood|carpentr|wardrobe/i.test(q) ? "carpentry"
+          : /paint|waterproof|damp/i.test(q) ? "painting"
+          : "welding";
+
+        const tradeObj = TRADES[tradeKey];
+        const areaText = detectedAreaLabel ? ` around ${detectedAreaLabel}` : "";
+        const pros = tradeObj.pros || [];
+
+        if (!pros.length) {
+          return {
+            reply:
+              `For ${tradeObj.label}${areaText}, there are no verified artisans listed yet—we keep the directory empty until real shops pass Tier 1–3 checks.\n\n` +
+              `Once verified pros with user ratings/reviews are added, I'll rank the best-rated ${tradeObj.label.toLowerCase()} matches for your area automatically. Until then, you can generate a spec sheet or onboard a real artisan below.`,
+            action: {
+              label: `Jump to ${tradeObj.label} & Onboarding`,
+              onClick: () => {
+                const btn = [...document.querySelectorAll("#trade-pills .pill")].find(
+                  b => b.getAttribute("onclick")?.includes(`'${tradeKey}'`)
+                );
+                setTrade(tradeKey, btn || null);
+                document.getElementById("directory-section").scrollIntoView({ behavior: "smooth" });
+              }
+            }
+          };
+        }
+
+        const ranked = [...pros].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.tier || 0) - (a.tier || 0));
+        const topList = ranked.slice(0, 3).map((p, i) =>
+          `${i + 1}. ${p.name} (${p.zone || "Ghana"}) — Tier ${p.tier}${p.rating ? `, ★ ${p.rating}` : ""}`
+        ).join("\n");
+
+        return {
+          reply: `Top verified ${tradeObj.label} options${areaText}:\n${topList}`,
+          action: {
+            label: `View ${tradeObj.label} Pros`,
+            onClick: () => {
+              const btn = [...document.querySelectorAll("#trade-pills .pill")].find(
+                b => b.getAttribute("onclick")?.includes(`'${tradeKey}'`)
+              );
+              setTrade(tradeKey, btn || null);
+              document.getElementById("directory-section").scrollIntoView({ behavior: "smooth" });
+            }
+          }
+        };
+      }
+
+      // 2. Solid gate / welding spec guide
+      if (/(gate|weld|steel|burglar|grill|railing)/i.test(q)) {
+        return {
+          reply:
+            `Quick Spec Guide — Solid Gate:\n` +
+            `• Frame & Gauge: Use at least 2.0mm wall thickness so wide gates don't sag.\n` +
+            `• Rust Defense: Seal every weld seam with zinc-rich / cold-galvanizing primer before topcoat; drill small drain holes under bottom hollow rails.\n` +
+            `• Hardware: Pair with heavy-duty rollers/hinges and avoid raw unsealed mild steel in wet/coastal air.`,
+          action: {
+            label: "Load Coastal Gate Preset (4.2m × 2.1m)",
+            onClick: () => {
+              applyPreset("welding", "coastal", "main_gate", "long_life", 4.2, 2.1, 750);
+              document.getElementById("panel-title").scrollIntoView({ behavior: "smooth" });
+            }
+          }
+        };
+      }
+
+      // 3. Confused / where to start navigation
+      if (/(confus|star|lost|start|how to use|help|guide)/i.test(q)) {
+        return {
+          reply:
+            `Here's the 3-step flow:\n` +
+            `1. Pick a Trade pill at the top (Welding, Tiling, Aluminum, Roofing, Carpentry, or Painting).\n` +
+            `2. Pick your Climate Zone, Project Type, and Width × Height—the spec, cost (+10% area & ~35% labor estimate), steps, and checklist update live.\n` +
+            `3. Save it to your device or send the formatted spec straight to WhatsApp.`,
+          action: {
+            label: "Go to Spec Configurator",
+            onClick: () => {
+              document.getElementById("panel-title").scrollIntoView({ behavior: "smooth" });
+            }
+          }
+        };
+      }
+
+      // 4. Trade-specific quick guidance
+      if (/(tile|bath|floor|waterproof|paint|roof|aluminum|cabinet)/i.test(q)) {
+        const key = /tile|bath|floor/i.test(q) ? "tiling"
+          : /paint|waterproof/i.test(q) ? "painting"
+          : /roof/i.test(q) ? "roofing"
+          : /aluminum/i.test(q) ? "aluminum"
+          : "carpentry";
+        const label = TRADES[key].label;
+ 

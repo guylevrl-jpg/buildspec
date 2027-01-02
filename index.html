@@ -3,181 +3,247 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUILDSPEC — Multi-Trade Climate Specs, Build Steps &amp; Cost Estimator</title>
-  <meta name="theme-color" content="#090D16" />
+  <title>BUILDSPEC — Multi-Trade Climate Specs &amp; Cost Estimator</title>
+  <meta name="theme-color" content="#FFFFFF" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #090d16;
-      --card: #111827;
-      --line: #1f2937;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --amber: #f59e0b;
-      --sky: #38bdf8;
-      --green: #10b981;
-      --red: #ef4444;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --line: #e5e7eb;
+      --line-strong: #d1d5db;
+      --text: #111827;
+      --muted: #6b7280;
+      --brand: #0f172a;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, .05), 0 1px 2px rgba(15, 23, 42, .03);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, rgba(56,189,248,.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(56,189,248,.05) 1px, transparent 1px);
-      background-size: 28px 28px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
       color: var(--text);
       line-height: 1.5;
       padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 16px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+    /* Top Bar */
     nav {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(9,13,22,.92); backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, .94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
     }
-    .nav-inner { height: 56px; display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; }
+    .nav-inner { height: 60px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -.02em; color: var(--brand); }
     .logo {
-      width: 32px; height: 32px; border-radius: 8px; background: var(--amber);
-      color: #090d16; display: grid; place-items: center; font-size: 13px; font-weight: 900;
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--brand); color: #ffffff;
+      display: grid; place-items: center; font-size: 12px; font-weight: 900;
     }
     .tag {
-      font-size: 11px; padding: 3px 8px; border-radius: 999px;
-      background: rgba(56,189,248,.12); color: var(--sky); border: 1px solid rgba(56,189,248,.25);
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
     }
-    header { padding: 30px 0 18px; }
-    .eyebrow { color: var(--amber); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
-    h1 { font-size: clamp(24px, 4.8vw, 40px); line-height: 1.1; font-weight: 900; letter-spacing: -.03em; margin-bottom: 10px; }
-    .accent-a { color: var(--amber); }
-    .accent-s { color: var(--sky); }
-    .sub { color: var(--muted); max-width: 720px; font-size: 14.5px; }
+    .nav-meta { font-size: 12px; font-weight: 600; color: var(--muted); }
 
-    /* Trade Filter Bar & Presets */
+    /* Hero Header */
+    header { padding: 28px 0 16px; }
+    h1 {
+      font-size: clamp(24px, 4.2vw, 34px);
+      line-height: 1.15; font-weight: 800; letter-spacing: -.03em;
+      color: var(--brand); margin-bottom: 6px;
+    }
+    .sub { color: var(--muted); max-width: 680px; font-size: 14.5px; }
+
+    /* Trade Filter Pills */
     .filter-bar {
-      display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 4px;
+      display: flex; gap: 8px; overflow-x: auto; padding: 18px 0 4px;
       scrollbar-width: none;
     }
     .filter-bar::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto; padding: 9px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--line-strong);
+      cursor: pointer; transition: all .15s ease;
+      box-shadow: var(--shadow);
+    }
+    .pill:hover { border-color: var(--brand); }
+    .pill.active {
+      background: var(--brand); color: #ffffff; border-color: var(--brand);
+    }
+
+    /* Quick Presets */
     .preset-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center;
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center;
     }
     .preset-label {
       font-size: 11px; font-weight: 700; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .05em;
+      text-transform: uppercase; letter-spacing: .05em; margin-right: 2px;
     }
-    .pill {
-      flex: 0 0 auto; padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      background: var(--card); color: var(--muted); border: 1px solid var(--line);
-      cursor: pointer; transition: .15s ease;
+    .preset-pill {
+      padding: 5px 12px; font-size: 12px; font-weight: 600;
+      background: var(--surface-alt); border: 1px solid var(--line);
+      box-shadow: none; color: var(--muted);
     }
-    .pill.preset-pill { padding: 5px 11px; font-size: 12px; }
-    .pill:hover { color: var(--text); border-color: #374151; }
-    .pill.active { background: var(--amber); color: #090d16; border-color: var(--amber); }
+    .preset-pill:hover { color: var(--text); border-color: var(--line-strong); background: var(--surface); }
 
-    .grid { display: grid; gap: 18px; margin-top: 16px; }
-    @media (min-width: 820px) { .grid { grid-template-columns: 5fr 7fr; align-items: start; } }
+    /* Main Grid */
+    .grid { display: grid; gap: 20px; margin-top: 18px; }
+    @media (min-width: 860px) { .grid { grid-template-columns: 5fr 7fr; align-items: start; } }
+
     .card {
-      background: var(--card); border: 1px solid var(--line);
-      border-radius: 16px; padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
     }
-    .card h2 { font-size: 16px; margin-bottom: 10px; }
+    .card h2 { font-size: 16px; font-weight: 700; color: var(--brand); margin-bottom: 10px; }
+    .section-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--muted); margin-bottom: 8px;
+    }
+
+    /* Inputs */
     label {
-      display: block; font-size: 11px; font-weight: 700; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 6px;
+      display: block; font-size: 12px; font-weight: 600; color: var(--text);
+      margin: 14px 0 6px;
     }
     select, input, textarea {
-      width: 100%; background: #090d16; color: var(--text);
-      border: 1px solid #374151; border-radius: 10px;
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--line-strong); border-radius: 10px;
       padding: 11px 12px; font-size: 14px; outline: none; font-family: inherit;
+      transition: border-color .15s, box-shadow .15s;
     }
-    textarea { min-height: 70px; resize: vertical; }
-    select:focus, input:focus, textarea:focus { border-color: var(--amber); }
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    textarea { min-height: 74px; resize: vertical; }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, .12);
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Buttons */
     .btn {
-      width: 100%; margin-top: 16px; padding: 13px 16px; border: 0; border-radius: 10px;
-      font-size: 14px; font-weight: 800; cursor: pointer; text-align: center; text-decoration: none; display: block;
+      width: 100%; margin-top: 18px; padding: 13px 16px;
+      border: 0; border-radius: 10px; font-size: 14px; font-weight: 700;
+      cursor: pointer; text-align: center; text-decoration: none; display: block;
+      transition: opacity .15s, transform .05s;
     }
-    .btn-amber { background: var(--amber); color: #090d16; }
-    .btn-green { background: #059669; color: #fff; margin-top: 0; }
-    .btn-dark { background: #1f2937; color: var(--text); border: 1px solid #374151; margin-top: 0; }
-    .actions { display: grid; gap: 10px; margin-top: 14px; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--brand); color: #ffffff; }
+    .btn-primary:hover { opacity: .92; }
+    .btn-green { background: #16a34a; color: #ffffff; margin-top: 0; }
+    .btn-green:hover { background: #15803d; }
+    .btn-outline {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--line-strong); margin-top: 0;
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .actions { display: grid; gap: 10px; margin-top: 6px; }
     @media (min-width: 520px) { .actions { grid-template-columns: 2fr 1fr; } }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
-    .stat { background: #090d16; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
-    .stat .k { font-size: 10px; color: var(--muted); text-transform: uppercase; }
-    .stat .v { font-size: 15px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .warn {
-      background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3);
-      border-radius: 10px; padding: 12px; font-size: 13px; color: #fecaca; margin-top: 12px;
+
+    /* Spec Summary Stats */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+    .stat {
+      background: var(--surface-alt); border: 1px solid var(--line);
+      border-radius: 10px; padding: 12px;
     }
-    .warn strong { color: #f87171; display: block; font-size: 11px; text-transform: uppercase; margin-bottom: 4px; }
+    .stat .k { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat .v { font-size: 16px; font-weight: 800; color: var(--brand); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .warn {
+      background: var(--red-soft); border: 1px solid #fecaca;
+      border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #7f1d1d; margin-top: 12px;
+    }
+    .warn strong { color: var(--red); display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; }
+
     .trust-grid {
-      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11.5px;
     }
     .trust-item {
-      background: #090d16; border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+      background: var(--surface-alt); border: 1px solid var(--line);
+      border-radius: 8px; padding: 9px;
     }
-    .trust-item strong { display: block; margin-bottom: 2px; }
+    .trust-item strong { display: block; color: var(--brand); margin-bottom: 2px; }
     .trust-item span { color: var(--muted); }
-    .section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
-    ol { padding-left: 18px; font-size: 13.5px; color: #d1d5db; display: grid; gap: 6px; }
-    .chk-list { list-style: none; display: grid; gap: 8px; font-size: 13px; color: #d1d5db; }
+
+    ol { padding-left: 18px; font-size: 13.5px; color: #374151; display: grid; gap: 7px; }
+    .chk-list { list-style: none; display: grid; gap: 9px; }
     .chk-list label {
-      display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 0;
-      text-transform: none; letter-spacing: normal; font-size: 13px; font-weight: 500; color: #e5e7eb; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 10px; margin: 0;
+      font-size: 13.5px; font-weight: 500; color: var(--text); cursor: pointer;
     }
     .chk-list input[type="checkbox"] {
-      width: 16px; height: 16px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--green);
+      width: 17px; height: 17px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--green);
     }
-    .badge-life {
-      font-size: 11px; font-weight: 700; color: #6ee7b7;
-      background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.3);
-      padding: 3px 9px; border-radius: 999px;
-    }
-    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    #toast { font-size: 12px; color: #6ee7b7; text-align: right; margin-top: 6px; display: none; }
 
-    /* Pro Directory & Onboarding Sections */
-    .dir-section { margin-top: 22px; }
+    .badge-life {
+      font-size: 11px; font-weight: 700; color: var(--green);
+      background: var(--green-soft); padding: 4px 10px; border-radius: 999px;
+    }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    #toast { font-size: 12.5px; font-weight: 600; color: var(--green); text-align: right; margin-top: 6px; display: none; }
+
+    /* Pro Directory & Onboarding */
+    .dir-section { margin-top: 24px; }
     .dir-top {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 12px;
+      gap: 12px; margin-bottom: 14px;
     }
     .tier-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     .tier-btn {
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: #090d16; color: var(--muted); border: 1px solid var(--line); cursor: pointer;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--surface-alt); color: var(--muted);
+      border: 1px solid var(--line-strong); cursor: pointer;
     }
-    .tier-btn.active { background: var(--sky); color: #090d16; border-color: var(--sky); }
+    .tier-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     .pro-grid { display: grid; gap: 12px; }
     @media (min-width: 700px) { .pro-grid { grid-template-columns: repeat(3, 1fr); } }
     .pro-card {
-      background: #090d16; border: 1px solid var(--line); border-radius: 12px; padding: 14px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      background: var(--surface-alt); border: 1px solid var(--line);
+      border-radius: 12px; padding: 15px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
     .pro-badge {
-      display: inline-block; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
-      padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+      display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 999px; margin-bottom: 6px;
     }
-    .t1 { background: rgba(56,189,248,.14); color: var(--sky); }
-    .t2 { background: rgba(245,158,11,.15); color: var(--amber); }
-    .t3 { background: rgba(16,185,129,.15); color: var(--green); }
-    .pro-name { font-size: 15px; font-weight: 800; }
+    .t1 { background: var(--accent-soft); color: var(--accent); }
+    .t2 { background: var(--amber-soft); color: var(--amber); }
+    .t3 { background: var(--green-soft); color: var(--green); }
+    .pro-name { font-size: 15px; font-weight: 700; color: var(--brand); }
     .pro-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .pro-note { font-size: 12.5px; color: #d1d5db; margin-top: 6px; }
+    .pro-note { font-size: 12.5px; color: #374151; margin-top: 6px; }
     .pro-btn {
-      display: block; text-align: center; text-decoration: none; font-size: 12.5px; font-weight: 800;
-      padding: 9px 12px; border-radius: 8px; background: #1f2937; color: var(--text); border: 1px solid #374151;
+      display: block; text-align: center; text-decoration: none;
+      font-size: 12.5px; font-weight: 700; padding: 9px 12px; border-radius: 8px;
+      background: var(--surface); color: var(--brand); border: 1px solid var(--line-strong);
     }
-    .pro-btn:hover { border-color: var(--green); color: #6ee7b7; }
+    .pro-btn:hover { background: var(--green-soft); border-color: var(--green); color: #065f46; }
+
     .onboard-box {
-      background: #090d16; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 12px;
+      background: var(--surface-alt); border: 1px solid var(--line);
+      border-radius: 12px; padding: 16px; margin-top: 16px;
     }
     .onboard-preview {
-      white-space: pre-wrap; font-size: 12.5px; color: #d1d5db; background: #111827;
-      border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 10px;
+      white-space: pre-wrap; font-size: 12.5px; color: #374151;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 10px; padding: 12px; margin-top: 12px;
     }
   </style>
 </head>
@@ -187,17 +253,16 @@
       <div class="brand">
         <div class="logo">BS</div>
         <span>BUILDSPEC</span>
-        <span class="tag">MULTI-TRADE v1.6</span>
+        <span class="tag">v2.0</span>
       </div>
-      <span style="font-size:12px;color:var(--muted)">6 Trades • Pro Onboarding</span>
+      <span class="nav-meta">6 Trades • Climate Specs</span>
     </div>
   </nav>
 
   <div class="wrap">
     <header>
-      <div class="eyebrow">Filter by Trade • Match Your Climate • Send Spec</div>
-      <h1>Every trade built to <span class="accent-a">real specs</span>. Zero <span class="accent-s">guesswork</span>.</h1>
-      <p class="sub">Pick a trade below, select your area zone, enter dimensions, and get instant material rules, primer/adhesive specs, apprentice build steps, cost estimates, and a WhatsApp Spec Sheet.</p>
+      <h1>Every trade built to real specs.</h1>
+      <p class="sub">Select your trade and area zone, enter dimensions, and generate clear material rules, cost estimates, pre-work checklists, and a WhatsApp-ready spec sheet.</p>
 
       <div class="filter-bar" id="trade-pills">
         <button type="button" class="pill active" onclick="setTrade('welding', this)">Welding &amp; Steel</button>
@@ -218,7 +283,7 @@
 
     <div class="grid">
       <section class="card">
-        <h2 id="panel-title">Configure Welding Build</h2>
+        <h2 id="panel-title">Configure Welding &amp; Steel Build</h2>
 
         <label for="env">Climate / Area Zone</label>
         <select id="env" onchange="renderSpec()">
@@ -253,7 +318,7 @@
         <label for="custom-note">Custom Site / Quote Note (Optional)</label>
         <textarea id="custom-note" placeholder="e.g., Need site measurement this weekend, gate must clear 2.0m slab..." oninput="renderSpec()"></textarea>
 
-        <button type="button" class="btn btn-amber" onclick="renderSpec()">Update Spec &amp; Cost</button>
+        <button type="button" class="btn btn-primary" onclick="renderSpec()">Update Spec &amp; Cost</button>
       </section>
 
       <section style="display:grid;gap:14px">
@@ -263,12 +328,12 @@
             <span id="out-lifespan" class="badge-life"></span>
           </div>
           <h2 id="out-material" style="font-size:19px;margin-bottom:6px"></h2>
-          <p style="font-size:13.5px;color:#d1d5db"><strong>System / Prep:</strong> <span id="out-coating"></span></p>
+          <p style="font-size:13.5px;color:#374151"><strong>System / Prep:</strong> <span id="out-coating"></span></p>
 
           <div class="stats">
-            <div class="stat"><div class="k">Area (+10%)</div><div id="out-area" class="v" style="color:var(--sky)"></div></div>
+            <div class="stat"><div class="k">Area (+10%)</div><div id="out-area" class="v" style="color:var(--accent)"></div></div>
             <div class="stat"><div class="k">Est. Material</div><div id="out-mat-cost" class="v"></div></div>
-            <div class="stat"><div class="k">Est. Total</div><div id="out-total-cost" class="v" style="color:var(--amber)"></div></div>
+            <div class="stat"><div class="k">Est. Total</div><div id="out-total-cost" class="v"></div></div>
           </div>
 
           <div class="warn">
@@ -278,38 +343,38 @@
 
           <div class="trust-grid">
             <div class="trust-item">
-              <strong style="color:var(--sky)">Tier 1 • ID &amp; Shop</strong>
-              <span>Verified identity &amp; active workshop</span>
+              <strong>Tier 1 • ID &amp; Shop</strong>
+              <span>Verified identity &amp; workshop</span>
             </div>
             <div class="trust-item">
-              <strong style="color:var(--amber)">Tier 2 • Portfolio</strong>
-              <span>Real completed job photos logged</span>
+              <strong>Tier 2 • Portfolio</strong>
+              <span>Real completed job photos</span>
             </div>
             <div class="trust-item">
-              <strong style="color:var(--green)">Tier 3 • Spec-Pro</strong>
-              <span>Follows climate &amp; material specs</span>
+              <strong>Tier 3 • Spec-Pro</strong>
+              <span>Follows climate specs</span>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <div class="section-title" style="color:var(--amber)">Why This Works (Quick Lesson)</div>
-          <p id="out-why" style="font-size:13.5px;color:#d1d5db"></p>
+          <div class="section-title">Why This Works</div>
+          <p id="out-why" style="font-size:13.5px;color:#374151"></p>
         </div>
 
         <div class="card">
-          <div class="section-title" style="color:var(--sky)">Workshop / Site Steps (Apprentice Guide)</div>
+          <div class="section-title">Workshop / Site Steps</div>
           <ol id="out-steps"></ol>
         </div>
 
         <div class="card">
-          <div class="section-title" style="color:var(--green)">Pre-Work Verification Checklist</div>
+          <div class="section-title">Pre-Work Verification Checklist</div>
           <ul class="chk-list" id="out-checklist"></ul>
         </div>
 
         <div class="actions">
           <a id="wa-link" href="#" target="_blank" rel="noopener" class="btn btn-green">Send Spec on WhatsApp</a>
-          <button type="button" onclick="copySpec()" class="btn btn-dark">Copy Text</button>
+          <button type="button" onclick="copySpec()" class="btn btn-outline">Copy Text</button>
         </div>
         <div id="toast">Spec copied to clipboard.</div>
       </section>
@@ -318,20 +383,20 @@
     <section class="card dir-section">
       <div class="dir-top">
         <div>
-          <div class="section-title" style="color:var(--sky);margin-bottom:4px">Matched Artisans &amp; Trust Tiers</div>
+          <div class="section-title" style="margin-bottom:2px">Matched Artisans</div>
           <h2 id="dir-title" style="margin:0">Verified Pros for Welding &amp; Steel</h2>
         </div>
         <div class="tier-tabs" id="tier-tabs">
           <button type="button" class="tier-btn active" onclick="setTierFilter('all', this)">All Tiers</button>
-          <button type="button" class="tier-btn" onclick="setTierFilter('3', this)">Tier 3 • Spec-Pro</button>
-          <button type="button" class="tier-btn" onclick="setTierFilter('2', this)">Tier 2 • Portfolio</button>
-          <button type="button" class="tier-btn" onclick="setTierFilter('1', this)">Tier 1 • ID &amp; Shop</button>
+          <button type="button" class="tier-btn" onclick="setTierFilter('3', this)">Tier 3</button>
+          <button type="button" class="tier-btn" onclick="setTierFilter('2', this)">Tier 2</button>
+          <button type="button" class="tier-btn" onclick="setTierFilter('1', this)">Tier 1</button>
         </div>
       </div>
       <div class="pro-grid" id="pro-grid"></div>
 
       <div class="onboard-box">
-        <div class="section-title" style="color:var(--amber)">Artisan Onboarding &amp; Tier Application</div>
+        <div class="section-title">Artisan Onboarding &amp; Tier Application</div>
         <div class="row2">
           <div>
             <label for="pro-name">Workshop / Artisan Name</label>
@@ -353,13 +418,13 @@
           </div>
           <div>
             <label for="pro-proof">Proof / Portfolio Link or Note</label>
-            <input id="pro-proof" type="text" placeholder="e.g., 12 gates & wet-room jobs logged" oninput="updateOnboard()" />
+            <input id="pro-proof" type="text" placeholder="e.g., 12 gates &amp; wet-room jobs logged" oninput="updateOnboard()" />
           </div>
         </div>
         <div id="onboard-preview" class="onboard-preview"></div>
-        <div class="actions">
+        <div class="actions" style="margin-top:12px">
           <a id="onboard-wa" href="#" target="_blank" rel="noopener" class="btn btn-green">Submit Tier Application via WhatsApp</a>
-          <button type="button" onclick="copyOnboard()" class="btn btn-dark">Copy Application</button>
+          <button type="button" onclick="copyOnboard()" class="btn btn-outline">Copy Application</button>
         </div>
       </div>
     </section>

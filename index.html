@@ -33,7 +33,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 56px;
+      padding-bottom: 64px;
       -webkit-font-smoothing: antialiased;
     }
     .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
@@ -41,7 +41,7 @@
     /* Top Bar */
     nav {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(255, 255, 255, .94);
+      background: rgba(255, 255, 255, .95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
     }
@@ -146,6 +146,11 @@
     .btn:active { transform: translateY(1px); }
     .btn-primary { background: var(--brand); color: #ffffff; }
     .btn-primary:hover { opacity: .92; }
+    .btn-secondary {
+      background: var(--surface-alt); color: var(--brand);
+      border: 1px solid var(--line-strong); margin-top: 8px;
+    }
+    .btn-secondary:hover { background: var(--line); }
     .btn-green { background: #16a34a; color: #ffffff; margin-top: 0; }
     .btn-green:hover { background: #15803d; }
     .btn-outline {
@@ -198,6 +203,23 @@
     }
     .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     #toast { font-size: 12.5px; font-weight: 600; color: var(--green); text-align: right; margin-top: 6px; display: none; }
+
+    /* Saved Specs */
+    .saved-list { display: grid; gap: 8px; margin-top: 10px; }
+    .saved-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-alt); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 12px; font-size: 12.5px;
+    }
+    .saved-meta strong { display: block; color: var(--brand); font-size: 13px; }
+    .saved-meta span { color: var(--muted); }
+    .saved-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .mini-btn {
+      padding: 6px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--line-strong); background: var(--surface); color: var(--brand);
+      cursor: pointer;
+    }
+    .mini-btn.del:hover { background: var(--red-soft); border-color: #fecaca; color: var(--red); }
 
     /* Pro Directory & Onboarding */
     .dir-section { margin-top: 24px; }
@@ -260,7 +282,7 @@
       <div class="brand">
         <div class="logo">BS</div>
         <span>BUILDSPEC</span>
-        <span class="tag">v2.1</span>
+        <span class="tag">v2.2</span>
       </div>
       <span class="nav-meta">6 Trades • Climate Specs</span>
     </div>
@@ -326,6 +348,12 @@
         <textarea id="custom-note" placeholder="e.g., Need site measurement this weekend, gate must clear 2.0m slab..." oninput="renderSpec()"></textarea>
 
         <button type="button" class="btn btn-primary" onclick="renderSpec()">Update Spec &amp; Cost</button>
+        <button type="button" class="btn btn-secondary" onclick="saveCurrentSpec()">Save Spec to Device</button>
+
+        <div id="saved-box" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+          <div class="section-title">Saved Specs on This Device</div>
+          <div id="saved-list" class="saved-list"></div>
+        </div>
       </section>
 
       <section style="display:grid;gap:14px">
@@ -826,6 +854,7 @@
       }
     };
 
+    const STORAGE_KEY = "buildspec_saved_specs_v22";
     const TIER_LABELS = {
       1: { text: "Tier 1 • ID & Shop", cls: "t1" },
       2: { text: "Tier 2 • Portfolio", cls: "t2" },
@@ -838,7 +867,17 @@
     let lastOnboardText = "";
     const money = n => "GHS " + Math.round(n).toLocaleString();
 
-    function setTrade(tradeKey, btn) {
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.style.display = "none";
+      }, 2200);
+    }
+
+    function setTrade(tradeKey, btn, selectedProjectKey = null) {
       currentTrade = tradeKey;
       document.querySelectorAll("#trade-pills .pill").forEach(p => p.classList.remove("active"));
       if (btn) btn.classList.add("active");
@@ -852,6 +891,10 @@
       projSelect.innerHTML = Object.entries(t.projects)
         .map(([k, v]) => `<option value="${k}">${v.label}</option>`)
         .join("");
+
+      if (selectedProjectKey && t.projects[selectedProjectKey]) {
+        projSelect.value = selectedProjectKey;
+      }
 
       renderSpec();
       renderPros();
@@ -905,16 +948,89 @@
       const btn = [...document.querySelectorAll("#trade-pills .pill")].find(
         b => b.getAttribute("onclick")?.includes(`'${tradeKey}'`)
       );
-      setTrade(tradeKey, btn || null);
+      setTrade(tradeKey, btn || null, projVal);
       document.getElementById("env").value = envVal;
-      document.getElementById("project").value = projVal;
       document.getElementById("budget").value = budVal;
       document.getElementById("width").value = wVal;
       document.getElementById("height").value = hVal;
       document.getElementById("rate").value = rateVal;
       renderSpec();
-      renderPros();
-      updateOnboard();
+    }
+
+    function getSavedSpecs() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCurrentSpec() {
+      const projKey = document.getElementById("project").value;
+      const entry = {
+        id: Date.now(),
+        trade: currentTrade,
+        tradeLabel: TRADES[currentTrade].label,
+        project: projKey,
+        projectLabel: TRADES[currentTrade].projects[projKey].label,
+        env: document.getElementById("env").value,
+        budget: document.getElementById("budget").value,
+        width: parseFloat(document.getElementById("width").value) || 1.5,
+        height: parseFloat(document.getElementById("height").value) || 1.2,
+        rate: parseFloat(document.getElementById("rate").value) || TRADES[currentTrade].defaultRate,
+        note: document.getElementById("custom-note").value.trim()
+      };
+      const items = [entry, ...getSavedSpecs()].slice(0, 6);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      renderSavedSpecs();
+      showToast("Spec saved to this device.");
+    }
+
+    function loadSavedSpec(id) {
+      const item = getSavedSpecs().find(x => x.id === id);
+      if (!item) return;
+      const btn = [...document.querySelectorAll("#trade-pills .pill")].find(
+        b => b.getAttribute("onclick")?.includes(`'${item.trade}'`)
+      );
+      setTrade(item.trade, btn || null, item.project);
+      document.getElementById("env").value = item.env;
+      document.getElementById("budget").value = item.budget;
+      document.getElementById("width").value = item.width;
+      document.getElementById("height").value = item.height;
+      document.getElementById("rate").value = item.rate;
+      document.getElementById("custom-note").value = item.note || "";
+      renderSpec();
+      showToast("Loaded saved spec.");
+    }
+
+    function deleteSavedSpec(id) {
+      const next = getSavedSpecs().filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      renderSavedSpecs();
+    }
+
+    function renderSavedSpecs() {
+      const items = getSavedSpecs();
+      const box = document.getElementById("saved-box");
+      const list = document.getElementById("saved-list");
+      if (!items.length) {
+        box.style.display = "none";
+        list.innerHTML = "";
+        return;
+      }
+      box.style.display = "block";
+      list.innerHTML = items.map(item => `
+        <div class="saved-item">
+          <div class="saved-meta">
+            <strong>${item.projectLabel}</strong>
+            <span>${item.tradeLabel} • ${item.width}m × ${item.height}m • ${item.env}</span>
+          </div>
+          <div class="saved-actions">
+            <button type="button" class="mini-btn" onclick="loadSavedSpec(${item.id})">Open</button>
+            <button type="button" class="mini-btn del" onclick="deleteSavedSpec(${item.id})">Remove</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function renderSpec() {
@@ -989,29 +1105,18 @@
     }
 
     function copySpec() {
-      navigator.clipboard.writeText(lastText).then(() => {
-        const t = document.getElementById("toast");
-        t.style.display = "block";
-        setTimeout(() => (t.style.display = "none"), 2000);
-      });
+      navigator.clipboard.writeText(lastText).then(() => showToast("Spec copied to clipboard."));
     }
 
     function copyOnboard() {
-      navigator.clipboard.writeText(lastOnboardText).then(() => {
-        const t = document.getElementById("toast");
-        t.textContent = "Pro application copied to clipboard.";
-        t.style.display = "block";
-        setTimeout(() => {
-          t.style.display = "none";
-          t.textContent = "Spec copied to clipboard.";
-        }, 2000);
-      });
+      navigator.clipboard.writeText(lastOnboardText).then(() => showToast("Pro application copied to clipboard."));
     }
 
     if ("serviceWorker" in navigator) {
-      addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=2.2").catch(() => {}));
     }
     setTrade("welding", document.querySelector("#trade-pills .pill"));
+    renderSavedSpecs();
   </script>
 </body>
 </html>

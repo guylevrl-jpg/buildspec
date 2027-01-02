@@ -214,6 +214,13 @@
     .tier-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     .pro-grid { display: grid; gap: 12px; }
     @media (min-width: 700px) { .pro-grid { grid-template-columns: repeat(3, 1fr); } }
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface-alt); border: 1px dashed var(--line-strong);
+      border-radius: 12px; padding: 20px; text-align: center;
+    }
+    .empty-state h3 { font-size: 15px; font-weight: 700; color: var(--brand); margin-bottom: 4px; }
+    .empty-state p { font-size: 13px; color: var(--muted); max-width: 540px; margin: 0 auto; }
     .pro-card {
       background: var(--surface-alt); border: 1px solid var(--line);
       border-radius: 12px; padding: 15px;
@@ -253,7 +260,7 @@
       <div class="brand">
         <div class="logo">BS</div>
         <span>BUILDSPEC</span>
-        <span class="tag">v2.0</span>
+        <span class="tag">v2.1</span>
       </div>
       <span class="nav-meta">6 Trades • Climate Specs</span>
     </div>
@@ -400,11 +407,11 @@
         <div class="row2">
           <div>
             <label for="pro-name">Workshop / Artisan Name</label>
-            <input id="pro-name" type="text" placeholder="e.g., Etim Precision Works" oninput="updateOnboard()" />
+            <input id="pro-name" type="text" placeholder="e.g., Precision Works" oninput="updateOnboard()" />
           </div>
           <div>
             <label for="pro-zone">Service Area / Zone</label>
-            <input id="pro-zone" type="text" placeholder="e.g., Kokrobite / Accra" oninput="updateOnboard()" />
+            <input id="pro-zone" type="text" placeholder="e.g., Accra / Coastal" oninput="updateOnboard()" />
           </div>
         </div>
         <div class="row2">
@@ -418,7 +425,7 @@
           </div>
           <div>
             <label for="pro-proof">Proof / Portfolio Link or Note</label>
-            <input id="pro-proof" type="text" placeholder="e.g., 12 gates &amp; wet-room jobs logged" oninput="updateOnboard()" />
+            <input id="pro-proof" type="text" placeholder="e.g., Completed jobs &amp; spec compliance details" oninput="updateOnboard()" />
           </div>
         </div>
         <div id="onboard-preview" class="onboard-preview"></div>
@@ -431,6 +438,7 @@
   </div>
 
   <script>
+    /* Add verified artisans here only after real verification. */
     const TRADES = {
       welding: {
         label: "Welding & Steel",
@@ -440,11 +448,7 @@
           "Agree on diagonal squareness check and weld seam primer protection.",
           "Confirm milestone payment stages before fabrication starts."
         ],
-        pros: [
-          { name: "Kwame Mensah Fab", tier: 3, zone: "Accra / Coastal", note: "Logs weld-seam zinc sealing & squareness checks on gates and burglary proofs." },
-          { name: "Osei Metal Works", tier: 2, zone: "Tema / Spintex", note: "18 completed sliding gates & rail jobs with timestamped site photos." },
-          { name: "Nii Armah Steel", tier: 1, zone: "Weija / Kasoa", note: "Verified ID & active workshop; building portfolio log." }
-        ],
+        pros: [],
         projects: {
           burglar_proof: {
             label: "Burglar-Proof Window",
@@ -562,11 +566,7 @@
           "Confirm tile grade, adhesive spec, and grout type before purchase.",
           "Keep +10% wastage allowance so matching dye-lot tiles stay on site."
         ],
-        pros: [
-          { name: "Akua Tile & Stone", tier: 3, zone: "East Legon / Cantonments", note: "Documents wet-area waterproofing coats & notched trowel back-buttering." },
-          { name: "Yaw Boateng Floors", tier: 2, zone: "Dansoman / Mallam", note: "14 completed bathroom & living floor jobs with photo logs." },
-          { name: "Kojo Mensah Tiling", tier: 1, zone: "Madina / Adenta", note: "Verified ID & active trade profile." }
-        ],
+        pros: [],
         projects: {
           bathroom_wet: {
             label: "Bathroom / Wet Area Floor & Wall",
@@ -648,11 +648,7 @@
           "Verify exterior drainage/weep holes and weatherproof perimeter sealant.",
           "Check smooth sliding/locking action before final sign-off."
         ],
-        pros: [
-          { name: "Adom Glass & Glazing", tier: 3, zone: "Airport / Labone", note: "Verified profile gauge specs, drainage slots & neutral silicone sealing." },
-          { name: "Kofi Baffour Aluminum", tier: 2, zone: "Tema / Community 18", note: "11 sliding window & partition installations logged." },
-          { name: "Esi Frame & Glass", tier: 1, zone: "Lapaz / Achimota", note: "Verified ID & active workshop." }
-        ],
+        pros: [],
         projects: {
           sliding_window: {
             label: "Sliding Window System",
@@ -698,11 +694,7 @@
           "Confirm ridge cap, flashing, and overlap coverage before installation.",
           "Inspect roof joints after first heavy rain or water test."
         ],
-        pros: [
-          { name: "Doku Roof Systems", tier: 3, zone: "Accra / Coastal", note: "Enforces gauge check, washer torque & flashing detail on pitched roofs." },
-          { name: "Brempong Trusses & Roof", tier: 2, zone: "Kasoa / Ngleshie Amanfro", note: "16 residential roofs completed with ridge & valley photo logs." },
-          { name: "Mansa Roofing Crew", tier: 1, zone: "Pokuase / Amasaman", note: "Verified ID & active trade team." }
-        ],
+        pros: [],
         projects: {
           pitched_roof: {
             label: "Pitched Residential Roof",
@@ -748,11 +740,7 @@
           "Verify wet-area protection under sinks and durable hinge/runner hardware.",
           "Check door alignment, smooth drawers, and solid wall anchoring."
         ],
-        pros: [
-          { name: "Tetteh Joinery & Kitchens", tier: 3, zone: "Osu / Cantonments", note: "Logs moisture-resistant board specs, edge banding & sink liners." },
-          { name: "Sarpong Woodworks", tier: 2, zone: "Dome / Haatso", note: "12 custom kitchens & wardrobes logged with build photos." },
-          { name: "Abigail Cabinet Craft", tier: 1, zone: "Teshie / Nungua", note: "Verified ID & active workshop." }
-        ],
+        pros: [],
         projects: {
           kitchen_cabinet: {
             label: "Kitchen Cabinets / Wardrobes",
@@ -798,11 +786,7 @@
           "Confirm primer + full topcoat count (no over-watering paint).",
           "Check uniform finish and coverage across walls before final payment."
         ],
-        pros: [
-          { name: "Kumi Coat & Seal", tier: 3, zone: "Accra / Coastal", note: "Documents surface prep, damp sealing & full coat counts before sign-off." },
-          { name: "Paints & Finish GH", tier: 2, zone: "Kaneshie / Abossey Okai", note: "15 exterior & interior repaints logged with before/after shots." },
-          { name: "Bema Wall Care", tier: 1, zone: "Ashaiman / Tema", note: "Verified ID & active trade profile." }
-        ],
+        pros: [],
         projects: {
           exterior_wall: {
             label: "Exterior / Damp-Prone Walls",
@@ -887,7 +871,15 @@
       const grid = document.getElementById("pro-grid");
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="pro-card"><div class="pro-note">No listed pros in this tier for ${t.label} yet.</div></div>`;
+        const filterMsg = currentTierFilter === "all"
+          ? `No verified ${t.label} artisans are listed yet. Real pros appear here once verified under Tier 1, Tier 2, or Tier 3.`
+          : `No verified ${t.label} artisans are listed in Tier ${currentTierFilter} yet.`;
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>No Verified Artisans Listed Yet</h3>
+            <p>${filterMsg}</p>
+          </div>
+        `;
         return;
       }
 
